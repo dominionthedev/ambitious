@@ -156,9 +156,9 @@ function WorldCard({ p, i, expanded, onToggle }: { p: Project; i: number; expand
           <div className="glass rounded-2xl p-6">
             <p className="text-lg leading-relaxed">{p.description}</p>
             <div className="mt-6 grid grid-cols-3 gap-3">
-              {["Users", "Commits", "Stars"].map((k, j) => (
+              {(["Stars", "Forks", "Year"] as const).map((k, j) => (
                 <div key={k} className="rounded-xl bg-muted/60 p-4">
-                  <div className="font-display text-3xl font-bold" style={{ color: "var(--hue)" }}>{((p.name.length * 137 * (j + 3)) % 9000) + 120}</div>
+                  <div className="font-display text-3xl font-bold" style={{ color: "var(--hue)" }}>{k === "Year" ? p.year : k === "Stars" ? p.stars : p.forks}</div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground">{k}</div>
                 </div>
               ))}
