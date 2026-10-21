@@ -164,7 +164,7 @@ function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path
     const token = match[0], at = match.index ?? 0;
     if (at > last) parts.push(text.slice(last, at));
     if (token.startsWith("![")) {
-      const m = token.match(/^!\\[([^\\]]*)\\]\\(([^)]+)\\)$/);
+      const m = token.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       if (m) {
         const src = resolveRepoAsset(m[2], repo, path);
         const isBadge = /shields\.io|badge/i.test(src) || /badge|build|license|coverage|version|stars|downloads/i.test(m[1]);
