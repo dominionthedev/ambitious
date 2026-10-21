@@ -214,9 +214,16 @@ function MiniMap({ pos, setPos }: { pos: { x: number; y: number }; setPos: (p: {
 /* ---------- Explorer tools ---------- */
 function ToolPanel({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<"notes" | "timer" | "palette">("notes");
-  const [notes, setNotes] = useState("");
-  useEffect(() => { setNotes(localStorage.getItem("scratchpad") ?? ""); }, []);
-  useEffect(() => { localStorage.setItem("scratchpad", notes); }, [notes]);
+  // Read once before the first save effect; separate load/save effects can overwrite
+  // existing notes with the initial empty string during mount.
+  const [notes, setNotes] = useState(() => {
+    try { return localStorage.getItem("scratchpad") ?? ""; }
+    catch { return ""; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("scratchpad", notes); }
+    catch { /* Storage may be unavailable in private or restricted contexts. */ }
+  }, [notes]);
   return (
     <aside data-noscroll className="glass fixed bottom-3 left-[4.5rem] top-3 z-30 flex w-80 animate-rise flex-col rounded-2xl p-4">
       <div className="mb-3 flex items-center justify-between">
