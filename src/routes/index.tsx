@@ -381,7 +381,7 @@ function Desktop({ onEnter }: { onEnter: (id: string) => void }) {
     <div className="relative h-full w-full">
       <div className="grid w-fit grid-cols-2 gap-4 p-8">
         {projects.map((p, i) => (
-          <button key={p.id} onDoubleClick={() => openWin(p.id)} onClick={() => openWin(p.id)} style={{ ...hue(p), animationDelay: `${i * 60}ms` }}
+          <button key={p.id} onDoubleClick={() => onEnter(p.id)} onClick={() => openWin(p.id)} style={{ ...hue(p), animationDelay: `${i * 60}ms` }}
             className="group flex w-24 animate-rise flex-col items-center gap-2 rounded-xl p-2 transition-all hover:bg-secondary/50">
             <div className="grid h-14 w-14 place-items-center rounded-2xl font-display text-2xl font-bold text-primary-foreground transition-transform group-hover:-translate-y-1 group-hover:glow" style={{ background: "var(--hue)" }}>{p.name[0]}</div>
             <span className="text-xs">{p.name}</span>
