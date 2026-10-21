@@ -1,54 +1,53 @@
 # Project Prism
 
-Build an extensible project showcase web app with a base of catppuccin. Use a scratchy/glass/spaced dark background that changes across the three depending on the feel, clean and intense animations, graded and nice effects. Use:
+Project Prism is an interactive, multi-directional portfolio for exploring projects as small worlds. Instead of a conventional scrolling portfolio, it offers three ways to browse the same project collection:
 
-Astro
+- **Explorer** — move through a project grid with the keyboard, scroll gestures, the compass, or the minimap.
+- **Desktop** — open project windows and switch between them from a dock.
+- **Terminal** — inspect projects and filter by technology with commands.
 
-React
+The visual language is inspired by Catppuccin Mocha: atmospheric gradients, soft glass surfaces, project-specific accent colors, and motion that gives each view a sense of depth.
 
-shadcn/ui
+## Stack
 
-chakra UI where possible
+- React 19 and TypeScript
+- TanStack Start and TanStack Router
+- Tailwind CSS 4
+- Radix UI primitives and Lucide icons
+- Vite, Bun, and Vitest
 
-Tailwind or UnoCSS
-
-create an interactive experience and not just a static doc-scrolling site.
-
-washes, glows and page animations should happen from the bottom up.
-
-the products are shown section by section and can be expanded
-
-a always collapsed sidebar serves as the navigration
-
-scrolling animates like entering a new world.
-
-scrolling the page works in a multi directional way, up down left right and the corners
-
-the app has modes:
-
-explorer mode, the sidebar has a scrathpad and other tools that can be used to take notes and do more stuff
-
-desktop mode
-
-terminal mode
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/34aaa822-4332-43e6-9030-adbb0ce7dc87).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+The project currently uses TanStack Start rather than Astro, despite the original concept notes mentioning Astro.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Use Bun, which is the package manager represented by the committed lockfile.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
+
+## Quality checks
+
+```sh
+bun run lint
+bun run test
+bun run build
+```
+
+## Project data
+
+Project entries live in `src/data/projects.ts`. The same collection powers the Explorer, Desktop, and Terminal modes. Keep project IDs stable because they are used by terminal commands and repository links.
+
+Stars and forks in the current data are manually maintained snapshots, not live GitHub metrics.
+
+## Interaction
+
+Explorer supports arrow keys and WASD, with Q/E/Z/C for diagonals. The compass and minimap provide pointer-based navigation. The scratchpad stores notes in the current browser's local storage.
+
+## Design principles
+
+- Keep the project itself the focus; effects should support hierarchy, not compete with it.
+- Preserve keyboard access and visible focus states.
+- Respect reduced-motion preferences.
+- Treat the three modes as different lenses on one project collection, not separate copies of the data.
