@@ -79,17 +79,21 @@ function Sidebar({ mode, setMode, pad, setPad }: { mode: Mode; setMode: (m: Mode
 type WorldTab = "overview" | "readme" | "docs";
 type RepoDoc = { name: string; path: string; type: string; html_url?: string };
 type RepoMeta = { stargazers_count?: number; forks_count?: number; language?: string | null };
+// prettier-ignore
 function repoSlug(id: string) { return id === "timeline-nvim" ? "timeline.nvim" : id === "git-yazi" ? "git.yazi" : id; }
+// prettier-ignore
 function decodeRepoText(content: string) {
   const bytes = Uint8Array.from(atob(content.replace(/\n/g, "")), (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
+// prettier-ignore
 function markdownHref(href: string, repo: string, path: string) {
   if (/^(https?:|mailto:|#)/i.test(href)) return href;
   const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
   const target = (base + href).replace(/^\.\//, "").replace(/\/\.\//g, "/");
   return "https://github.com/dominionthedev/" + repo + "/blob/HEAD/" + target;
 }
+// prettier-ignore
 function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path: string }) {
   const parts: React.ReactNode[] = [];
   const tick = String.fromCharCode(96);
@@ -112,6 +116,7 @@ function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path
   if (last < text.length) parts.push(text.slice(last));
   return <>{parts}</>;
 }
+// prettier-ignore
 function MarkdownView({ source, repo, path = "README.md" }: { source: string; repo: string; path?: string }) {
   const output: React.ReactNode[] = [];
   let code: string[] = [], para: string[] = [], inCode = false, list: string[] = [];
@@ -148,6 +153,7 @@ function MarkdownView({ source, repo, path = "README.md" }: { source: string; re
   return <div className="world-markdown">{output}</div>;
 }
 
+// prettier-ignore
 function ProjectWorld({ project, onClose }: { project: Project; onClose: () => void }) {
   const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState("");
   const [docs, setDocs] = useState<RepoDoc[]>([]), [selectedDoc, setSelectedDoc] = useState<RepoDoc | null>(null), [docContent, setDocContent] = useState("");
@@ -295,7 +301,21 @@ function WorldCard({ p, i, expanded, onToggle, onEnter }: { p: Project; i: numbe
       <div className="mt-6 flex animate-rise flex-wrap gap-2" style={{ animationDelay: "440ms" }}>
         {p.stack.map((s) => <span key={s} className="glass rounded-full px-3 py-1 font-mono text-xs">{s}</span>)}
       </div>
-      <div className="mt-8 flex flex-wrap gap-3 animate-rise" style={{ animationDelay: "560ms" }}><button onClick={onEnter} className="group inline-flex items-center gap-2 rounded-full px-6 py-3 font-display font-semibold text-primary-foreground transition-all duration-300 hover:scale-[1.03] hover:brightness-110 glow" style={{ background: "var(--hue)" }}>Enter world <ArrowUpRight size={16} /></button><button onClick={onToggle} className="glass rounded-full px-5 py-3 font-display font-semibold transition-all hover:bg-secondary">{expanded ? "Less info" : "Quick details"}</button></div>
+      <div className="mt-8 flex flex-wrap gap-3 animate-rise" style={{ animationDelay: "560ms" }}>
+        <button
+          onClick={onEnter}
+          className="group inline-flex items-center gap-2 rounded-full px-6 py-3 font-display font-semibold text-primary-foreground transition-all duration-300 hover:scale-[1.03] hover:brightness-110 glow"
+          style={{ background: "var(--hue)" }}
+        >
+          Enter world <ArrowUpRight size={16} />
+        </button>
+        <button
+          onClick={onToggle}
+          className="glass rounded-full px-5 py-3 font-display font-semibold transition-all hover:bg-secondary"
+        >
+          {expanded ? "Less info" : "Quick details"}
+        </button>
+      </div>
       <div className={`grid transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${expanded ? "mt-6 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
         <div className="overflow-hidden">
           <div className="glass rounded-2xl p-6">
@@ -484,7 +504,11 @@ function TerminalMode({ setMode, onEnter }: { setMode: (m: Mode) => void; onEnte
     const out: { t: string; c?: string }[] = [{ t: `❯ ${cmd}`, c: "var(--ctp-green)" }];
     if (c === "help") out.push({ t: "ls · open <id> · enter <id> · stack <tech> · mode <explorer|desktop> · clear" });
     else if (c === "ls") projects.forEach((p) => out.push({ t: `${p.id.padEnd(10)} ${p.tagline}`, c: `var(--ctp-${p.accent})` }));
-    else if (c === "enter") { const p = projects.find((v) => v.id === arg); if (p) { onEnter(p.id); return; } out.push({ t: "not found: " + (arg ?? ""), c: "var(--ctp-red)" }); }
+    else if (c === "enter") {
+      const p = projects.find((v) => v.id === arg);
+      if (p) { onEnter(p.id); return; }
+      out.push({ t: "not found: " + (arg ?? ""), c: "var(--ctp-red)" });
+    }
     else if (c === "open") {
       const p = projects.find((v) => v.id === arg);
       if (p) out.push({ t: `▌ ${p.name.toUpperCase()} (${p.year})`, c: `var(--ctp-${p.accent})` }, { t: p.description }, { t: `stack: ${p.stack.join(", ")}`, c: "var(--ctp-subtext)" });
