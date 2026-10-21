@@ -83,12 +83,44 @@ function decodeRepoText(content: string) {
   const bytes = Uint8Array.from(atob(content.replace(/\n/g, "")), (char) => char.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
-function MarkdownView({ source }: { source: string }) {
+function markdownHref(href: string, repo: string, path: string) {
+  if (/^(https?:|mailto:|#)/i.test(href)) return href;
+  const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
+  const target = (base + href).replace(/^\.\//, "").replace(/\/\.\//g, "/");
+  return "https://github.com/dominionthedev/" + repo + "/blob/HEAD/" + target;
+}
+function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path: string }) {
+  const parts: React.ReactNode[] = [];
+  const tick = String.fromCharCode(96);
+  const pattern = new RegExp("(!?\\[[^\\]]*\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*|" + tick + "[^" + tick + "]+" + tick + "|\\*[^*]+\\*)", "g");
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    const token = match[0], at = match.index ?? 0;
+    if (at > last) parts.push(text.slice(last, at));
+    if (token.startsWith("![") || token.startsWith("[")) {
+      const m = token.match(/^(!?)\[([^\]]*)\]\(([^)]+)\)$/);
+      if (m) {
+        const href = markdownHref(m[3], repo, path);
+        parts.push(m[1] ? <a key={at} href={href} target="_blank" rel="noreferrer" className="text-[var(--world-accent)] underline underline-offset-4"><span aria-label={m[2]}>{m[2] || "Open image"}</span></a> : <a key={at} href={href} target="_blank" rel="noreferrer" className="text-[var(--world-accent)] underline decoration-white/20 underline-offset-4 hover:decoration-current">{m[2]}</a>);
+      }
+    } else if (token.startsWith("**")) parts.push(<strong key={at} className="font-semibold text-white/90">{token.slice(2, -2)}</strong>);
+    else if (token.startsWith(tick)) parts.push(<code key={at} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[.88em] text-[var(--world-accent)]">{token.slice(1, -1)}</code>);
+    else parts.push(<em key={at}>{token.slice(1, -1)}</em>);
+    last = at + token.length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return <>{parts}</>;
+}
+function MarkdownView({ source, repo, path = "README.md" }: { source: string; repo: string; path?: string }) {
   const output: React.ReactNode[] = [];
-  let code: string[] = [], para: string[] = [], inCode = false;
-  const flush = () => { if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65">{para.join(" ")}</p>); para = []; } };
+  let code: string[] = [], para: string[] = [], inCode = false, list: string[] = [];
+  const flush = () => {
+    if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65"><InlineMarkdown text={para.join(" ")} repo={repo} path={path} /></p>); para = []; }
+    if (list.length) { output.push(<ul key={output.length} className="my-4 list-disc space-y-2 pl-6 text-white/65">{list.map((item, i) => <li key={i}><InlineMarkdown text={item} repo={repo} path={path} /></li>)}</ul>); list = []; }
+  };
+  const fence = String.fromCharCode(96).repeat(3);
   source.split("\n").forEach((line) => {
-    if (line.startsWith("```")) {
+    if (line.startsWith(fence)) {
       flush();
       if (inCode) { output.push(<pre key={output.length} className="my-5 overflow-x-auto rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-white/80"><code>{code.join("\n")}</code></pre>); code = []; inCode = false; }
       else inCode = true;
@@ -96,10 +128,17 @@ function MarkdownView({ source }: { source: string }) {
     }
     if (inCode) { code.push(line); return; }
     if (!line.trim()) { flush(); return; }
+    const image = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (image) {
+      flush();
+      const src = /^(https?:)?\/\//i.test(image[2]) ? image[2] : "https://raw.githubusercontent.com/dominionthedev/" + repo + "/HEAD/" + (path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "") + image[2].replace(/^\.\//, "");
+      output.push(<figure key={output.length} className="my-6"><img src={src} alt={image[1]} loading="lazy" className="max-h-96 max-w-full rounded-xl object-contain" /><figcaption className="mt-2 text-xs text-white/35">{image[1]}</figcaption></figure>);
+      return;
+    }
     const h = line.match(/^(#{1,4})\s+(.+)$/);
-    if (h) { flush(); const cls = h[1].length === 1 ? "mt-8 mb-4 text-3xl font-semibold" : h[1].length === 2 ? "mt-7 mb-3 text-2xl font-semibold" : "mt-5 mb-2 text-lg font-semibold"; output.push(<h3 key={output.length} className={cls + " text-white"}>{h[2].replace(/\s+#+$/, "")}</h3>); }
-    else if (/^\s*([-*+]|\d+\.)\s+/.test(line)) { flush(); output.push(<div key={output.length} className="my-2 flex gap-3 pl-2 text-white/65"><span style={{ color: "var(--world-accent)" }}>—</span><span>{line.replace(/^\s*([-*+]|\d+\.)\s+/, "")}</span></div>); }
-    else if (/^>\s?/.test(line)) { flush(); output.push(<blockquote key={output.length} className="my-4 border-l-2 pl-4 italic text-white/55" style={{ borderColor: "var(--world-accent)" }}>{line.replace(/^>\s?/, "")}</blockquote>); }
+    if (h) { flush(); const cls = h[1].length === 1 ? "mt-8 mb-4 text-3xl font-semibold" : h[1].length === 2 ? "mt-7 mb-3 text-2xl font-semibold" : "mt-5 mb-2 text-lg font-semibold"; output.push(<h3 key={output.length} className={cls + " text-white"}><InlineMarkdown text={h[2].replace(/\s+#+$/, "")} repo={repo} path={path} /></h3>); }
+    else if (/^\s*([-*+]|\d+\.)\s+/.test(line)) { if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65"><InlineMarkdown text={para.join(" ")} repo={repo} path={path} /></p>); para = []; } list.push(line.replace(/^\s*([-*+]|\d+\.)\s+/, "")); }
+    else if (/^>\s?/.test(line)) { flush(); output.push(<blockquote key={output.length} className="my-4 border-l-2 pl-4 italic text-white/55" style={{ borderColor: "var(--world-accent)" }}><InlineMarkdown text={line.replace(/^>\s?/, "")} repo={repo} path={path} /></blockquote>); }
     else if (/^---+$/.test(line.trim())) { flush(); output.push(<hr key={output.length} className="my-6 border-white/10" />); }
     else para.push(line.trim());
   });
@@ -107,6 +146,7 @@ function MarkdownView({ source }: { source: string }) {
   if (inCode && code.length) output.push(<pre key={output.length} className="my-5 overflow-x-auto rounded-xl bg-black/30 p-4 text-sm"><code>{code.join("\n")}</code></pre>);
   return <div className="world-markdown">{output}</div>;
 }
+
 function ProjectWorld({ project, onClose }: { project: Project; onClose: () => void }) {
   const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState("");
   const [docs, setDocs] = useState<RepoDoc[]>([]), [selectedDoc, setSelectedDoc] = useState<RepoDoc | null>(null), [docContent, setDocContent] = useState("");
@@ -162,11 +202,11 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
         </nav></div>
         {tab === "overview" && <div className="grid gap-5 pt-8 md:grid-cols-2">
           <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">01 / ABOUT</span><h2 className="mt-4 text-2xl font-semibold text-white">The idea</h2><p className="mt-3 leading-7 text-white/60">{project.description}</p><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm" style={{ color: "var(--world-accent)" }}>Explore source <ArrowUpRight size={15} /></a></article>
-          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">02 / FIELD NOTES</span><h2 className="mt-4 text-2xl font-semibold text-white">From the repository</h2>{loading ? <p className="mt-4 flex items-center gap-2 text-sm text-white/45"><LoaderCircle size={15} className="animate-spin" /> Reading README…</p> : error ? <p className="mt-4 text-sm text-white/50">{error}</p> : <MarkdownView source={readme.split("\n").slice(0, 8).join("\n")} />}<button onClick={() => setTab("readme")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/75 hover:bg-white/[0.04]">Read full README <ArrowUpRight size={14} /></button></article>
+          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">02 / FIELD NOTES</span><h2 className="mt-4 text-2xl font-semibold text-white">From the repository</h2>{loading ? <p className="mt-4 flex items-center gap-2 text-sm text-white/45"><LoaderCircle size={15} className="animate-spin" /> Reading README…</p> : error ? <p className="mt-4 text-sm text-white/50">{error}</p> : <MarkdownView source={readme.split("\n").slice(0, 8).join("\n")} repo={slug} />}<button onClick={() => setTab("readme")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/75 hover:bg-white/[0.04]">Read full README <ArrowUpRight size={14} /></button></article>
           <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 md:col-span-2"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">03 / MATERIALS</span><h2 className="mt-4 text-2xl font-semibold text-white">Built with</h2><div className="mt-5 flex flex-wrap gap-2">{project.stack.map((s, i) => <span key={s} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-white/75" style={{ background: i === 0 ? "color-mix(in srgb, var(--world-accent) 12%, transparent)" : "transparent" }}>{s}</span>)}</div></article>
         </div>}
-        {tab === "readme" && <div className="grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_240px]"><article className="world-panel min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-9">{loading ? <div className="flex items-center gap-3 py-12 text-white/55"><LoaderCircle size={18} className="animate-spin" /> Loading README from GitHub…</div> : error ? <div className="py-10 text-white/60">{error}<p className="mt-4"><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="underline">Open repository on GitHub</a></p></div> : <MarkdownView source={readme} />}</article><aside className="h-fit rounded-2xl border border-white/10 bg-white/[0.025] p-5"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">PROJECT LINKS</span><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-4 flex items-center gap-3 rounded-xl p-3 text-sm text-white/65 hover:bg-white/[0.05] hover:text-white"><Github size={17} /> GitHub repository <ArrowUpRight size={14} className="ml-auto" /></a><button onClick={() => setTab("docs")} className="flex w-full items-center gap-3 rounded-xl p-3 text-sm text-white/65 hover:bg-white/[0.05] hover:text-white"><FileText size={17} /> Browse docs <ArrowUpRight size={14} className="ml-auto" /></button></aside></div>}
-        {tab === "docs" && <div className="grid gap-6 pt-8 lg:grid-cols-[250px_minmax(0,1fr)]"><aside className="h-fit rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="mb-3 flex items-center justify-between px-2"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">DOCUMENTS</span><span className="text-xs text-white/30">{docs.length}</span></div>{docs.length ? docs.map((doc) => <button key={doc.path} onClick={() => openDoc(doc)} className={"flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition " + (selectedDoc?.path === doc.path ? "bg-white/[0.08] text-white" : "text-white/55 hover:bg-white/[0.04] hover:text-white/85")}><FileText size={14} className="shrink-0" /><span className="truncate">{doc.name}</span></button>) : <p className="px-2 py-3 text-sm leading-6 text-white/40">{loading ? "Looking for docs…" : "No top-level Markdown files found in docs/."}</p>}<a href={"https://github.com/dominionthedev/" + slug + "/tree/HEAD/docs"} target="_blank" rel="noreferrer" className="mt-4 flex items-center gap-2 border-t border-white/10 px-2 pt-4 text-xs text-white/40 hover:text-white/80">Browse all docs on GitHub <ArrowUpRight size={12} /></a></aside><article className="world-panel min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-9">{!selectedDoc ? <div className="py-14 text-center"><BookOpen size={28} className="mx-auto text-white/25" /><h2 className="mt-4 text-xl font-medium text-white/80">Choose a document</h2><p className="mt-2 text-sm text-white/40">Project documentation is loaded directly from its repository.</p></div> : docLoading ? <div className="flex items-center gap-3 py-12 text-white/55"><LoaderCircle size={18} className="animate-spin" /> Loading {selectedDoc.name}…</div> : <><div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4"><h2 className="text-xl font-semibold text-white">{selectedDoc.name}</h2><a href={selectedDoc.html_url ?? ("https://github.com/dominionthedev/" + slug + "/blob/HEAD/" + selectedDoc.path)} target="_blank" rel="noreferrer" className="text-xs text-white/45 hover:text-white">View source <ArrowUpRight size={12} className="inline" /></a></div><MarkdownView source={docContent} /></>}</article></div>}
+        {tab === "readme" && <div className="grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_240px]"><article className="world-panel min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-9">{loading ? <div className="flex items-center gap-3 py-12 text-white/55"><LoaderCircle size={18} className="animate-spin" /> Loading README from GitHub…</div> : error ? <div className="py-10 text-white/60">{error}<p className="mt-4"><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="underline">Open repository on GitHub</a></p></div> : <MarkdownView source={readme} repo={slug} />}</article><aside className="h-fit rounded-2xl border border-white/10 bg-white/[0.025] p-5"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">PROJECT LINKS</span><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-4 flex items-center gap-3 rounded-xl p-3 text-sm text-white/65 hover:bg-white/[0.05] hover:text-white"><Github size={17} /> GitHub repository <ArrowUpRight size={14} className="ml-auto" /></a><button onClick={() => setTab("docs")} className="flex w-full items-center gap-3 rounded-xl p-3 text-sm text-white/65 hover:bg-white/[0.05] hover:text-white"><FileText size={17} /> Browse docs <ArrowUpRight size={14} className="ml-auto" /></button></aside></div>}
+        {tab === "docs" && <div className="grid gap-6 pt-8 lg:grid-cols-[250px_minmax(0,1fr)]"><aside className="h-fit rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="mb-3 flex items-center justify-between px-2"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">DOCUMENTS</span><span className="text-xs text-white/30">{docs.length}</span></div>{docs.length ? docs.map((doc) => <button key={doc.path} onClick={() => openDoc(doc)} className={"flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition " + (selectedDoc?.path === doc.path ? "bg-white/[0.08] text-white" : "text-white/55 hover:bg-white/[0.04] hover:text-white/85")}><FileText size={14} className="shrink-0" /><span className="truncate">{doc.name}</span></button>) : <p className="px-2 py-3 text-sm leading-6 text-white/40">{loading ? "Looking for docs…" : "No top-level Markdown files found in docs/."}</p>}<a href={"https://github.com/dominionthedev/" + slug + "/tree/HEAD/docs"} target="_blank" rel="noreferrer" className="mt-4 flex items-center gap-2 border-t border-white/10 px-2 pt-4 text-xs text-white/40 hover:text-white/80">Browse all docs on GitHub <ArrowUpRight size={12} /></a></aside><article className="world-panel min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-9">{!selectedDoc ? <div className="py-14 text-center"><BookOpen size={28} className="mx-auto text-white/25" /><h2 className="mt-4 text-xl font-medium text-white/80">Choose a document</h2><p className="mt-2 text-sm text-white/40">Project documentation is loaded directly from its repository.</p></div> : docLoading ? <div className="flex items-center gap-3 py-12 text-white/55"><LoaderCircle size={18} className="animate-spin" /> Loading {selectedDoc.name}…</div> : <><div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4"><h2 className="text-xl font-semibold text-white">{selectedDoc.name}</h2><a href={selectedDoc.html_url ?? ("https://github.com/dominionthedev/" + slug + "/blob/HEAD/" + selectedDoc.path)} target="_blank" rel="noreferrer" className="text-xs text-white/45 hover:text-white">View source <ArrowUpRight size={12} className="inline" /></a></div><MarkdownView source={docContent} repo={slug} path={selectedDoc.path} /></>}</article></div>}
       </div>
     </section>
   );
