@@ -108,7 +108,7 @@ function MarkdownView({ source }: { source: string }) {
   return <div className="world-markdown">{output}</div>;
 }
 function ProjectWorld({ project, onClose }: { project: Project; onClose: () => void }) {
-  const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState(""), [readmePath, setReadmePath] = useState("README.md");
+  const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState("");
   const [docs, setDocs] = useState<RepoDoc[]>([]), [selectedDoc, setSelectedDoc] = useState<RepoDoc | null>(null), [docContent, setDocContent] = useState("");
   const [loading, setLoading] = useState(true), [docLoading, setDocLoading] = useState(false), [error, setError] = useState("");
   const slug = repoSlug(project.id);
@@ -122,7 +122,7 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
       fetch("https://api.github.com/repos/dominionthedev/" + slug + "/git/trees/HEAD?recursive=1", { headers }).then(async (r) => { if (!r.ok) return []; const tree = await r.json(); return (tree.tree ?? []).filter((x: { path: string; type: string }) => x.type === "blob" && /\.(md|mdx|txt)$/i.test(x.path) && (x.path.startsWith("docs/") || x.path.startsWith("doc/") || (x.path.includes("/") && x.path.toLowerCase() !== "readme.md"))); }),
     ]).then(([r, d]) => {
       if (cancelled) return;
-      setReadme(decodeRepoText(r.content ?? "")); setReadmePath(r.path ?? "README.md");
+      setReadme(decodeRepoText(r.content ?? ""));
       setDocs(Array.isArray(d) ? d.map((x: { path: string }) => ({ path: x.path, name: x.path.split("/").pop() ?? x.path, type: "file" })) : []);
     }).catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : "Could not load repository content."); }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -139,7 +139,7 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
   const worldClass = terminal ? "world-terminal" : studio ? "world-studio" : isolated ? "world-isolated" : "world-general";
   const label = terminal ? "TERMINAL WORKSHOP" : studio ? "CREATIVE STUDIO" : isolated ? "ISOLATED TERRITORY" : "PROJECT WORLD";
   return (
-    <section className={"world-shell fixed inset-0 z-[70] overflow-y-auto " + worldClass} style={style} aria-label={project.name + " project world"}>
+    <section className={"world-shell fixed inset-0 z-[70] overflow-y-auto " + worldClass} style={style} data-world={project.id} aria-label={project.name + " project world"}>
       <div className="world-ambient pointer-events-none fixed inset-0" /><div className="world-orb world-orb-a pointer-events-none fixed" /><div className="world-orb world-orb-b pointer-events-none fixed" />
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#0b0a12]/75 px-4 py-3 backdrop-blur-2xl sm:px-8">
         <button onClick={onClose} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/80 transition hover:bg-white/[0.08]"><ArrowLeft size={16} /> Leave world</button>
