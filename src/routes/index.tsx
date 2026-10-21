@@ -134,9 +134,12 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
     catch (e) { setDocContent(e instanceof Error ? e.message : "Could not load document."); } finally { setDocLoading(false); }
   };
   const terminal = ["panewatch", "termfx", "drop", "leak", "timeline-nvim", "neobar", "git-yazi"].includes(project.id);
-  const label = terminal ? "TERMINAL WORKSHOP" : ["finite", "site", "alfig"].includes(project.id) ? "CREATIVE STUDIO" : ["runbox", "odd"].includes(project.id) ? "ISOLATED TERRITORY" : "PROJECT WORLD";
+  const studio = ["finite", "site", "alfig", "sheme"].includes(project.id);
+  const isolated = ["runbox", "odd"].includes(project.id);
+  const worldClass = terminal ? "world-terminal" : studio ? "world-studio" : isolated ? "world-isolated" : "world-general";
+  const label = terminal ? "TERMINAL WORKSHOP" : studio ? "CREATIVE STUDIO" : isolated ? "ISOLATED TERRITORY" : "PROJECT WORLD";
   return (
-    <section className={"world-shell fixed inset-0 z-[70] overflow-y-auto " + (terminal ? "world-terminal" : "")} style={style} aria-label={project.name + " project world"}>
+    <section className={"world-shell fixed inset-0 z-[70] overflow-y-auto " + worldClass} style={style} aria-label={project.name + " project world"}>
       <div className="world-ambient pointer-events-none fixed inset-0" /><div className="world-orb world-orb-a pointer-events-none fixed" /><div className="world-orb world-orb-b pointer-events-none fixed" />
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#0b0a12]/75 px-4 py-3 backdrop-blur-2xl sm:px-8">
         <button onClick={onClose} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/80 transition hover:bg-white/[0.08]"><ArrowLeft size={16} /> Leave world</button>
