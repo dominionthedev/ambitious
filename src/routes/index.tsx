@@ -4,7 +4,7 @@ import {
   Compass, Monitor, Terminal, NotebookPen, ChevronUp, ChevronDown, ChevronLeft, ChevronRight,
   X, Maximize2, Timer, Palette, ArrowLeft, ArrowUpRight, Code2, BookOpen, FileText, Sparkles, LoaderCircle,
 } from "lucide-react";
-import { projects, type Project } from "@/data/projects";
+import { projects, repoUrl, type Project } from "@/data/projects";
 
 export const Route = createFileRoute("/")({
   head: () => ({
