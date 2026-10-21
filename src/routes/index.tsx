@@ -93,7 +93,68 @@ function markdownHref(href: string, repo: string, path: string) {
   const target = (base + href).replace(/^\.\//, "").replace(/\/\.\//g, "/");
   return "https://github.com/dominionthedev/" + repo + "/blob/HEAD/" + target;
 }
-// prettier-ignore
+function resolveRepoAsset(src: string, repo: string, path: string) {
+  if (/^(https?:|data:|blob:)/i.test(src) || src.startsWith("//")) return src;
+  const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
+  const clean = (base + src).replace(/^\.\/+/, "").replace(/\/\.\//g, "/");
+  return "https://raw.githubusercontent.com/dominionthedev/" + repo + "/HEAD/" + clean;
+}
+
+function MermaidPreview({ source }: { source: string }) {
+  const [failed, setFailed] = useState(false);
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({
+    code: source,
+    mermaid: { theme: "dark", themeVariables: { background: "#11101b", primaryColor: "#28243a", primaryTextColor: "#f5f2ff", lineColor: "#b9a5ff" } },
+  })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return (
+    <section className="my-5 overflow-hidden rounded-2xl border border-white/10 bg-[#0b0a12]/80">
+      <header className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+        <span className="font-mono text-[10px] uppercase tracking-[.2em] text-white/45">Mermaid diagram</span>
+        <a href={"https://mermaid.live/edit#base64:" + encoded} target="_blank" rel="noreferrer" className="text-xs text-[var(--world-accent)] hover:underline">Open editor ↗</a>
+      </header>
+      {!failed ? <div className="grid min-h-32 place-items-center overflow-x-auto p-4">
+        <img src={"https://mermaid.ink/svg/" + encoded} alt="Rendered Mermaid diagram" className="max-h-[34rem] max-w-full object-contain" onError={() => setFailed(true)} />
+      </div> : <p className="px-4 py-3 text-xs text-white/45">Diagram preview is unavailable. Mermaid source is available below.</p>}
+      <details className="border-t border-white/10">
+        <summary className="cursor-pointer px-4 py-2.5 text-xs text-white/55 hover:text-white/80">View Mermaid source</summary>
+        <pre className="overflow-x-auto p-4 text-xs leading-6 text-white/70"><code>{source}</code></pre>
+      </details>
+    </section>
+  );
+}
+
+function CodePreview({ source, language = "" }: { source: string; language?: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const lines = source.split("\n");
+  const long = lines.length > 18;
+  const lang = language.trim().split(/\s+/)[0] || "code";
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(source);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <section className="world-code my-5 overflow-hidden rounded-2xl border border-white/10 bg-[#090910]/90">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-white/[.025] px-4 py-2.5">
+        <div className="flex items-center gap-2.5"><span className="h-2 w-2 rounded-full" style={{ background: "var(--world-accent)" }} /><span className="font-mono text-[10px] uppercase tracking-[.2em] text-white/50">{lang}</span><span className="text-[10px] text-white/25">{lines.length} lines</span></div>
+        <div className="flex items-center gap-3">
+          {long && <button onClick={() => setExpanded(!expanded)} className="text-xs text-white/45 hover:text-white/85">{expanded ? "Collapse" : "Expand"}</button>}
+          <button onClick={copy} className="rounded-md border border-white/10 px-2.5 py-1 text-xs text-white/60 transition hover:bg-white/[.06] hover:text-white">{copied ? "Copied" : "Copy code"}</button>
+        </div>
+      </header>
+      <div className={"overflow-x-auto " + (long && !expanded ? "max-h-[25rem] overflow-y-hidden" : "")}>
+        <pre className="min-w-max py-3 text-[12px] leading-6 sm:text-[13px]"><code>{lines.map((line, i) => <span key={i} className="grid grid-cols-[3.25rem_minmax(0,1fr)] pr-5 hover:bg-white/[.025]"><span className="select-none pr-4 text-right font-mono text-white/20">{i + 1}</span><span className="font-mono text-white/80">{line || " "}</span></span>)}</code></pre>
+      </div>
+      {long && !expanded && <button onClick={() => setExpanded(true)} className="w-full border-t border-white/10 py-2 text-xs text-[var(--world-accent)] hover:bg-white/[.025]">Show all {lines.length} lines</button>}
+    </section>
+  );
+}
+
 function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path: string }) {
   const parts: React.ReactNode[] = [];
   const tick = String.fromCharCode(96);
@@ -102,12 +163,16 @@ function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path
   for (const match of text.matchAll(pattern)) {
     const token = match[0], at = match.index ?? 0;
     if (at > last) parts.push(text.slice(last, at));
-    if (token.startsWith("![") || token.startsWith("[")) {
-      const m = token.match(/^(!?)\[([^\]]*)\]\(([^)]+)\)$/);
+    if (token.startsWith("![")) {
+      const m = token.match(/^!\\[([^\\]]*)\\]\\(([^)]+)\\)$/);
       if (m) {
-        const href = markdownHref(m[3], repo, path);
-        parts.push(m[1] ? <a key={at} href={href} target="_blank" rel="noreferrer" className="text-[var(--world-accent)] underline underline-offset-4"><span aria-label={m[2]}>{m[2] || "Open image"}</span></a> : <a key={at} href={href} target="_blank" rel="noreferrer" className="text-[var(--world-accent)] underline decoration-white/20 underline-offset-4 hover:decoration-current">{m[2]}</a>);
+        const src = resolveRepoAsset(m[2], repo, path);
+        const isBadge = /shields\.io|badge/i.test(src) || /badge|build|license|coverage|version|stars|downloads/i.test(m[1]);
+        parts.push(<a key={at} href={src} target="_blank" rel="noreferrer" className="inline-flex max-w-full align-middle"><img src={src} alt={m[1]} loading="lazy" className={isBadge ? "my-1 mr-1 inline-block max-h-6 max-w-full object-contain" : "my-2 max-h-72 max-w-full rounded-lg object-contain"} /></a>);
       }
+    } else if (token.startsWith("[")) {
+      const m = token.match(/^\[([^\]]*)\]\(([^)]+)\)$/);
+      if (m) parts.push(<a key={at} href={markdownHref(m[2], repo, path)} target="_blank" rel="noreferrer" className="text-[var(--world-accent)] underline decoration-white/20 underline-offset-4 hover:decoration-current">{m[1]}</a>);
     } else if (token.startsWith("**")) parts.push(<strong key={at} className="font-semibold text-white/90">{token.slice(2, -2)}</strong>);
     else if (token.startsWith(tick)) parts.push(<code key={at} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[.88em] text-[var(--world-accent)]">{token.slice(1, -1)}</code>);
     else parts.push(<em key={at}>{token.slice(1, -1)}</em>);
@@ -116,43 +181,79 @@ function InlineMarkdown({ text, repo, path }: { text: string; repo: string; path
   if (last < text.length) parts.push(text.slice(last));
   return <>{parts}</>;
 }
-// prettier-ignore
+
 function MarkdownView({ source, repo, path = "README.md" }: { source: string; repo: string; path?: string }) {
   const output: React.ReactNode[] = [];
-  let code: string[] = [], para: string[] = [], inCode = false, list: string[] = [];
+  let code: string[] = [], para: string[] = [], inCode = false, codeLanguage = "", list: string[] = [];
+  const lines = source.replace(/\r\n/g, "\n").split("\n");
   const flush = () => {
     if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65"><InlineMarkdown text={para.join(" ")} repo={repo} path={path} /></p>); para = []; }
     if (list.length) { output.push(<ul key={output.length} className="my-4 list-disc space-y-2 pl-6 text-white/65">{list.map((item, i) => <li key={i}><InlineMarkdown text={item} repo={repo} path={path} /></li>)}</ul>); list = []; }
   };
   const fence = String.fromCharCode(96).repeat(3);
-  source.split("\n").forEach((line) => {
-    if (line.startsWith(fence)) {
+  const isTableDivider = (line: string) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+  const cells = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.trimStart().startsWith(fence) || line.trimStart().startsWith("~~~")) {
       flush();
-      if (inCode) { output.push(<pre key={output.length} className="my-5 overflow-x-auto rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-white/80"><code>{code.join("\n")}</code></pre>); code = []; inCode = false; }
-      else inCode = true;
-      return;
+      if (inCode) {
+        const value = code.join("\n");
+        output.push(codeLanguage.toLowerCase() === "mermaid" ? <MermaidPreview key={output.length} source={value} /> : <CodePreview key={output.length} source={value} language={codeLanguage} />);
+        code = []; codeLanguage = ""; inCode = false;
+      } else { inCode = true; codeLanguage = line.trim().slice(3).trim(); }
+      continue;
     }
-    if (inCode) { code.push(line); return; }
-    if (!line.trim()) { flush(); return; }
+    if (inCode) { code.push(line); continue; }
+    if (!line.trim()) { flush(); continue; }
+    if (line.includes("|") && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
+      flush();
+      const headers = cells(line);
+      const alignments = cells(lines[i + 1]).map((cell) => cell.startsWith(":") && cell.endsWith(":") ? "center" : cell.endsWith(":") ? "right" : "left");
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) { rows.push(cells(lines[i])); i++; }
+      i--;
+      output.push(<div key={output.length} className="my-6 max-w-full overflow-x-auto rounded-xl border border-white/10"><table className="w-full min-w-[28rem] border-collapse text-left text-sm"><thead className="bg-white/[.055]"><tr>{headers.map((cell, j) => <th key={j} className="border-b border-white/10 px-4 py-3 font-medium text-white/85" style={{ textAlign: alignments[j] as "left" | "center" | "right" }}><InlineMarkdown text={cell} repo={repo} path={path} /></th>)}</tr></thead><tbody>{rows.map((row, ri) => <tr key={ri} className="odd:bg-white/[.015] hover:bg-white/[.035]">{headers.map((_, j) => <td key={j} className="border-b border-white/[.06] px-4 py-3 align-top text-white/65" style={{ textAlign: alignments[j] as "left" | "center" | "right" }}><InlineMarkdown text={row[j] ?? ""} repo={repo} path={path} /></td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
     const image = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
     if (image) {
       flush();
-      const src = /^(https?:)?\/\//i.test(image[2]) ? image[2] : "https://raw.githubusercontent.com/dominionthedev/" + repo + "/HEAD/" + (path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "") + image[2].replace(/^\.\//, "");
-      output.push(<figure key={output.length} className="my-6"><img src={src} alt={image[1]} loading="lazy" className="max-h-96 max-w-full rounded-xl object-contain" /><figcaption className="mt-2 text-xs text-white/35">{image[1]}</figcaption></figure>);
-      return;
+      const src = resolveRepoAsset(image[2], repo, path);
+      const isBadge = /shields\.io|badge/i.test(src) || /badge|build|license|coverage|version|stars|downloads/i.test(image[1]);
+      output.push(isBadge
+        ? <span key={output.length} className="my-1 mr-1 inline-flex align-middle"><a href={src} target="_blank" rel="noreferrer"><img src={src} alt={image[1]} loading="lazy" className="max-h-6 max-w-full object-contain" /></a></span>
+        : <figure key={output.length} className="my-6"><a href={src} target="_blank" rel="noreferrer"><img src={src} alt={image[1]} loading="lazy" className="max-h-[34rem] max-w-full rounded-xl border border-white/10 object-contain shadow-2xl" /></a>{image[1] && <figcaption className="mt-2 text-xs text-white/35">{image[1]}</figcaption>}</figure>);
+      continue;
     }
-    const h = line.match(/^(#{1,4})\s+(.+)$/);
-    if (h) { flush(); const cls = h[1].length === 1 ? "mt-8 mb-4 text-3xl font-semibold" : h[1].length === 2 ? "mt-7 mb-3 text-2xl font-semibold" : "mt-5 mb-2 text-lg font-semibold"; output.push(<h3 key={output.length} className={cls + " text-white"}><InlineMarkdown text={h[2].replace(/\s+#+$/, "")} repo={repo} path={path} /></h3>); }
-    else if (/^\s*([-*+]|\d+\.)\s+/.test(line)) { if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65"><InlineMarkdown text={para.join(" ")} repo={repo} path={path} /></p>); para = []; } list.push(line.replace(/^\s*([-*+]|\d+\.)\s+/, "")); }
-    else if (/^>\s?/.test(line)) { flush(); output.push(<blockquote key={output.length} className="my-4 border-l-2 pl-4 italic text-white/55" style={{ borderColor: "var(--world-accent)" }}><InlineMarkdown text={line.replace(/^>\s?/, "")} repo={repo} path={path} /></blockquote>); }
-    else if (/^---+$/.test(line.trim())) { flush(); output.push(<hr key={output.length} className="my-6 border-white/10" />); }
-    else para.push(line.trim());
-  });
+    const h = line.match(/^(#{1,6})\s+(.+)$/);
+    if (h) {
+      flush();
+      const level = h[1].length, cls = level === 1 ? "mt-8 mb-4 text-3xl font-semibold" : level === 2 ? "mt-7 mb-3 text-2xl font-semibold" : level === 3 ? "mt-5 mb-2 text-lg font-semibold" : "mt-4 mb-2 text-base font-semibold";
+      output.push(<h3 key={output.length} className={cls + " text-white"}><InlineMarkdown text={h[2].replace(/\s+#+$/, "")} repo={repo} path={path} /></h3>);
+      continue;
+    }
+    if (/^\s*([-*+]|(\d+)\.)\s+/.test(line)) {
+      if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65"><InlineMarkdown text={para.join(" ")} repo={repo} path={path} /></p>); para = []; }
+      list.push(line.replace(/^\s*([-*+]|(\d+)\.)\s+/, ""));
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      flush();
+      output.push(<blockquote key={output.length} className="my-4 border-l-2 pl-4 italic text-white/55" style={{ borderColor: "var(--world-accent)" }}><InlineMarkdown text={line.replace(/^>\s?/, "")} repo={repo} path={path} /></blockquote>);
+      continue;
+    }
+    if (/^---+$/.test(line.trim())) { flush(); output.push(<hr key={output.length} className="my-6 border-white/10" />); continue; }
+    para.push(line.trim());
+  }
   flush();
-  if (inCode && code.length) output.push(<pre key={output.length} className="my-5 overflow-x-auto rounded-xl bg-black/30 p-4 text-sm"><code>{code.join("\n")}</code></pre>);
+  if (inCode && code.length) {
+    const value = code.join("\n");
+    output.push(codeLanguage.toLowerCase() === "mermaid" ? <MermaidPreview key={output.length} source={value} /> : <CodePreview key={output.length} source={value} language={codeLanguage} />);
+  }
   return <div className="world-markdown">{output}</div>;
 }
-
 // prettier-ignore
 function ProjectWorld({ project, onClose }: { project: Project; onClose: () => void }) {
   const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState("");
@@ -188,6 +289,10 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
   const isolated = ["runbox", "odd"].includes(project.id);
   const worldClass = terminal ? "world-terminal" : studio ? "world-studio" : isolated ? "world-isolated" : "world-general";
   const label = terminal ? "TERMINAL WORKSHOP" : studio ? "CREATIVE STUDIO" : isolated ? "ISOLATED TERRITORY" : "PROJECT WORLD";
+  const heroMatch = readme.match(/^!\[([^\]]*)\]\(([^)]+)\)/m);
+  const heroSrc = heroMatch && !/shields\.io|badge/i.test(heroMatch[2]) && !/badge|build|license|coverage|version|stars|downloads/i.test(heroMatch[1])
+    ? resolveRepoAsset(heroMatch[2], slug, "README.md")
+    : "";
   return (
     <section className={"world-shell fixed inset-0 z-[70] overflow-y-auto " + worldClass} style={style} data-world={project.id} role="dialog" aria-modal="true" aria-label={project.name + " project world"}>
       <div className="world-ambient pointer-events-none fixed inset-0" /><div className="world-orb world-orb-a pointer-events-none fixed" /><div className="world-orb world-orb-b pointer-events-none fixed" />
@@ -211,7 +316,7 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
           <a href={"https://github.com/dominionthedev/" + slug + "/tree/HEAD/docs"} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-2 px-3 py-4 text-xs text-white/40 hover:text-white/80">Repository docs <ArrowUpRight size={13} /></a>
         </nav></div>
         {tab === "overview" && <div className="grid gap-5 pt-8 md:grid-cols-2">
-          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">01 / ABOUT</span><h2 className="mt-4 text-2xl font-semibold text-white">The idea</h2><p className="mt-3 leading-7 text-white/60">{project.description}</p><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm" style={{ color: "var(--world-accent)" }}>Explore source <ArrowUpRight size={15} /></a></article>
+          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">01 / ABOUT</span><h2 className="mt-4 text-2xl font-semibold text-white">The idea</h2><p className="mt-3 leading-7 text-white/60">{project.description}</p>{heroSrc && <a href={heroSrc} target="_blank" rel="noreferrer" className="mt-6 block overflow-hidden rounded-xl border border-white/10 bg-black/20"><img src={heroSrc} alt={project.name + " project preview"} loading="lazy" className="max-h-80 w-full object-contain transition-transform duration-500 hover:scale-[1.02]" /></a>}<a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm" style={{ color: "var(--world-accent)" }}>Explore source <ArrowUpRight size={15} /></a></article>
           <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">02 / FIELD NOTES</span><h2 className="mt-4 text-2xl font-semibold text-white">From the repository</h2>{loading ? <p className="mt-4 flex items-center gap-2 text-sm text-white/45"><LoaderCircle size={15} className="animate-spin" /> Reading README…</p> : error ? <p className="mt-4 text-sm text-white/50">{error}</p> : <MarkdownView source={readme.split("\n").slice(0, 8).join("\n")} repo={slug} />}<button onClick={() => setTab("readme")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/75 hover:bg-white/[0.04]">Read full README <ArrowUpRight size={14} /></button></article>
           <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 md:col-span-2"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">03 / MATERIALS</span><h2 className="mt-4 text-2xl font-semibold text-white">Built with</h2><div className="mt-5 flex flex-wrap gap-2">{project.stack.map((s, i) => <span key={s} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-white/75" style={{ background: i === 0 ? "color-mix(in srgb, var(--world-accent) 12%, transparent)" : "transparent" }}>{s}</span>)}</div></article>
         </div>}
