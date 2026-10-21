@@ -226,6 +226,7 @@ function Explorer({ onEnter }: { onEnter: (id: string) => void }) {
 
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
+      if (document.querySelector(".world-shell")) return;
       if ((e.target as HTMLElement).closest("[data-noscroll]")) return;
       const now = Date.now();
       if (now - lock.current < 900) return;
@@ -238,6 +239,7 @@ function Explorer({ onEnter }: { onEnter: (id: string) => void }) {
       move(dx, dy);
     };
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector(".world-shell")) return;
       if ((e.target as HTMLElement).closest("textarea,input")) return;
       const k = e.key.toLowerCase();
       const map: Record<string, [number, number]> = {
