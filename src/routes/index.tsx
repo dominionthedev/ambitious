@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Compass, Monitor, Terminal, NotebookPen, ChevronUp, ChevronDown, ChevronLeft, ChevronRight,
-  X, Maximize2, Timer, Palette,
+  X, Maximize2, Timer, Palette, ArrowLeft, ArrowUpRight, Github, BookOpen, FileText, Sparkles, LoaderCircle,
 } from "lucide-react";
 import { projects, type Project } from "@/data/projects";
 
@@ -29,17 +29,19 @@ const ROWS = Math.ceil(projects.length / COLS);
 function Index() {
   const [mode, setMode] = useState<Mode>("explorer");
   const [pad, setPad] = useState(false);
-  const current = projects[0]!;
+  const [worldId, setWorldId] = useState<string | null>(null);
+  const current = projects.find((p) => p.id === worldId) ?? projects[0]!;
   return (
     <main className={`relative h-screen w-screen overflow-hidden transition-[background] duration-700 ${modeBg[mode]}`} style={hue(current)}>
       <div key={mode} className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 animate-wash animate-pulse-glow" style={{ background: "var(--wash)" }} />
       <Sidebar mode={mode} setMode={setMode} pad={pad} setPad={setPad} />
       <div key={mode + "-v"} className="absolute inset-0 pl-16 animate-rise">
-        {mode === "explorer" && <Explorer />}
-        {mode === "desktop" && <Desktop />}
-        {mode === "terminal" && <TerminalMode setMode={setMode} />}
+        {mode === "explorer" && <Explorer onEnter={(id) => setWorldId(id)} />}
+        {mode === "desktop" && <Desktop onEnter={(id) => setWorldId(id)} />}
+        {mode === "terminal" && <TerminalMode setMode={setMode} onEnter={(id) => setWorldId(id)} />}
       </div>
       {pad && mode === "explorer" && <ToolPanel onClose={() => setPad(false)} />}
+      {worldId && <ProjectWorld project={projects.find((p) => p.id === worldId)!} onClose={() => setWorldId(null)} />}
     </main>
   );
 }
@@ -73,8 +75,102 @@ function Sidebar({ mode, setMode, pad, setPad }: { mode: Mode; setMode: (m: Mode
   );
 }
 
+/* ---------- Project worlds ---------- */
+type WorldTab = "overview" | "readme" | "docs";
+type RepoDoc = { name: string; path: string; type: string; html_url?: string };
+function repoSlug(id: string) { return id === "timeline-nvim" ? "timeline.nvim" : id === "git-yazi" ? "git.yazi" : id; }
+function decodeRepoText(content: string) {
+  const bytes = Uint8Array.from(atob(content.replace(/\n/g, "")), (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function MarkdownView({ source }: { source: string }) {
+  const output: React.ReactNode[] = [];
+  let code: string[] = [], para: string[] = [], inCode = false;
+  const flush = () => { if (para.length) { output.push(<p key={output.length} className="my-4 leading-7 text-white/65">{para.join(" ")}</p>); para = []; } };
+  source.split("\n").forEach((line) => {
+    if (line.startsWith("```")) {
+      flush();
+      if (inCode) { output.push(<pre key={output.length} className="my-5 overflow-x-auto rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-white/80"><code>{code.join("\n")}</code></pre>); code = []; inCode = false; }
+      else inCode = true;
+      return;
+    }
+    if (inCode) { code.push(line); return; }
+    if (!line.trim()) { flush(); return; }
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) { flush(); const cls = h[1].length === 1 ? "mt-8 mb-4 text-3xl font-semibold" : h[1].length === 2 ? "mt-7 mb-3 text-2xl font-semibold" : "mt-5 mb-2 text-lg font-semibold"; output.push(<h3 key={output.length} className={cls + " text-white"}>{h[2].replace(/\s+#+$/, "")}</h3>); }
+    else if (/^\s*([-*+]|\d+\.)\s+/.test(line)) { flush(); output.push(<div key={output.length} className="my-2 flex gap-3 pl-2 text-white/65"><span style={{ color: "var(--world-accent)" }}>—</span><span>{line.replace(/^\s*([-*+]|\d+\.)\s+/, "")}</span></div>); }
+    else if (/^>\s?/.test(line)) { flush(); output.push(<blockquote key={output.length} className="my-4 border-l-2 pl-4 italic text-white/55" style={{ borderColor: "var(--world-accent)" }}>{line.replace(/^>\s?/, "")}</blockquote>); }
+    else if (/^---+$/.test(line.trim())) { flush(); output.push(<hr key={output.length} className="my-6 border-white/10" />); }
+    else para.push(line.trim());
+  });
+  flush();
+  if (inCode && code.length) output.push(<pre key={output.length} className="my-5 overflow-x-auto rounded-xl bg-black/30 p-4 text-sm"><code>{code.join("\n")}</code></pre>);
+  return <div className="world-markdown">{output}</div>;
+}
+function ProjectWorld({ project, onClose }: { project: Project; onClose: () => void }) {
+  const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState(""), [readmePath, setReadmePath] = useState("README.md");
+  const [docs, setDocs] = useState<RepoDoc[]>([]), [selectedDoc, setSelectedDoc] = useState<RepoDoc | null>(null), [docContent, setDocContent] = useState("");
+  const [loading, setLoading] = useState(true), [docLoading, setDocLoading] = useState(false), [error, setError] = useState("");
+  const slug = repoSlug(project.id);
+  const style = { ...hue(project), "--world-accent": "var(--hue)" } as CSSProperties;
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true); setError(""); setReadme(""); setDocs([]); setSelectedDoc(null); setDocContent("");
+    const headers = { Accept: "application/vnd.github+json" };
+    Promise.all([
+      fetch("https://api.github.com/repos/dominionthedev/" + slug + "/readme", { headers }).then(async (r) => { if (!r.ok) throw new Error("README unavailable"); return r.json(); }),
+      fetch("https://api.github.com/repos/dominionthedev/" + slug + "/contents/docs", { headers }).then(async (r) => r.ok ? r.json() : []),
+    ]).then(([r, d]) => {
+      if (cancelled) return;
+      setReadme(decodeRepoText(r.content ?? "")); setReadmePath(r.path ?? "README.md");
+      setDocs(Array.isArray(d) ? d.filter((x: RepoDoc) => x.type === "file" && /\.(md|mdx|txt)$/i.test(x.name)) : []);
+    }).catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : "Could not load repository content."); }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [slug]);
+  useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [onClose]);
+  const openDoc = async (doc: RepoDoc) => {
+    setSelectedDoc(doc); setDocContent(""); setDocLoading(true);
+    try { const r = await fetch("https://api.github.com/repos/dominionthedev/" + slug + "/contents/" + doc.path, { headers: { Accept: "application/vnd.github+json" } }); if (!r.ok) throw new Error("Document could not be loaded"); const data = await r.json(); setDocContent(decodeRepoText(data.content ?? "")); }
+    catch (e) { setDocContent(e instanceof Error ? e.message : "Could not load document."); } finally { setDocLoading(false); }
+  };
+  const terminal = ["panewatch", "termfx", "drop", "leak", "timeline-nvim", "neobar", "git-yazi"].includes(project.id);
+  const label = terminal ? "TERMINAL WORKSHOP" : ["finite", "site", "alfig"].includes(project.id) ? "CREATIVE STUDIO" : ["runbox", "odd"].includes(project.id) ? "ISOLATED TERRITORY" : "PROJECT WORLD";
+  return (
+    <section className={"world-shell fixed inset-0 z-[70] overflow-y-auto " + (terminal ? "world-terminal" : "")} style={style} aria-label={project.name + " project world"}>
+      <div className="world-ambient pointer-events-none fixed inset-0" /><div className="world-orb world-orb-a pointer-events-none fixed" /><div className="world-orb world-orb-b pointer-events-none fixed" />
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#0b0a12]/75 px-4 py-3 backdrop-blur-2xl sm:px-8">
+        <button onClick={onClose} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm text-white/80 transition hover:bg-white/[0.08]"><ArrowLeft size={16} /> Leave world</button>
+        <div className="hidden items-center gap-2 font-mono text-[10px] tracking-[0.22em] text-white/40 sm:flex"><span className="h-1.5 w-1.5 animate-pulse rounded-full" style={{ background: "var(--world-accent)" }} /> {label}</div>
+        <a href={repoUrl(project)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-white/70 hover:text-white"><Github size={16} /><span className="hidden sm:inline">Source</span><ArrowUpRight size={12} /></a>
+      </header>
+      <div className="relative mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-10 sm:pt-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,.65fr)] lg:items-end">
+          <div className="world-intro"><div className="mb-5 flex items-center gap-3 font-mono text-[10px] tracking-[0.25em] text-white/45"><span className="h-px w-8" style={{ background: "var(--world-accent)" }} /> {label} <span>/ {String(projects.findIndex((p) => p.id === project.id) + 1).padStart(2, "0")}</span></div>
+            <h1 className="world-title text-6xl font-semibold leading-[0.92] tracking-[-0.065em] sm:text-8xl lg:text-[8rem]">{project.name}<span style={{ color: "var(--world-accent)" }}>.</span></h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-white/65 sm:text-xl">{project.tagline}</p><div className="mt-7 flex flex-wrap gap-2">{project.stack.map((s) => <span key={s} className="rounded-full border border-white/10 bg-white/[0.045] px-3 py-1.5 font-mono text-[11px] text-white/70">{s}</span>)}</div>
+          </div>
+          <div className="world-signal relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><div className="absolute -right-8 -top-10 h-40 w-40 rounded-full blur-3xl opacity-25" style={{ background: "var(--world-accent)" }} /><div className="relative flex items-center justify-between"><span className="font-mono text-[10px] tracking-[0.2em] text-white/45">WORLD INDEX</span><Sparkles size={17} style={{ color: "var(--world-accent)" }} /></div>
+            <p className="relative mt-5 text-2xl font-medium leading-snug text-white/90">{project.description}</p><div className="relative mt-8 grid grid-cols-3 gap-3"><div><div className="text-2xl font-semibold text-white">{project.year}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Started</div></div><div><div className="text-2xl font-semibold text-white">{project.stars}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Stars*</div></div><div><div className="text-2xl font-semibold text-white">{project.forks}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Forks*</div></div></div><p className="relative mt-5 text-[10px] text-white/35">*Portfolio snapshot; repository metrics may have changed.</p>
+          </div>
+        </div>
+        <div className="mt-16 border-b border-white/10"><nav className="flex flex-wrap gap-2" aria-label="Project world sections">
+          {([{ id: "overview", label: "Overview", icon: Sparkles }, { id: "readme", label: "README", icon: BookOpen }, { id: "docs", label: "Docs", icon: FileText }] as const).map(({ id, label: textLabel, icon: Icon }) => <button key={id} onClick={() => setTab(id)} className={"relative inline-flex items-center gap-2 px-4 py-4 text-sm transition " + (tab === id ? "text-white" : "text-white/45 hover:text-white/80")}><Icon size={15} /> {textLabel}{tab === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full" style={{ background: "var(--world-accent)", boxShadow: "0 0 18px var(--world-accent)" }} />}</button>)}
+          <a href={"https://github.com/dominionthedev/" + slug + "/tree/HEAD/docs"} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-2 px-3 py-4 text-xs text-white/40 hover:text-white/80">Repository docs <ArrowUpRight size={13} /></a>
+        </nav></div>
+        {tab === "overview" && <div className="grid gap-5 pt-8 md:grid-cols-2">
+          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">01 / ABOUT</span><h2 className="mt-4 text-2xl font-semibold text-white">The idea</h2><p className="mt-3 leading-7 text-white/60">{project.description}</p><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm" style={{ color: "var(--world-accent)" }}>Explore source <ArrowUpRight size={15} /></a></article>
+          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">02 / FIELD NOTES</span><h2 className="mt-4 text-2xl font-semibold text-white">From the repository</h2>{loading ? <p className="mt-4 flex items-center gap-2 text-sm text-white/45"><LoaderCircle size={15} className="animate-spin" /> Reading README…</p> : error ? <p className="mt-4 text-sm text-white/50">{error}</p> : <MarkdownView source={readme.split("\n").slice(0, 8).join("\n")} />}<button onClick={() => setTab("readme")} className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/75 hover:bg-white/[0.04]">Read full README <ArrowUpRight size={14} /></button></article>
+          <article className="world-panel rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 md:col-span-2"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">03 / MATERIALS</span><h2 className="mt-4 text-2xl font-semibold text-white">Built with</h2><div className="mt-5 flex flex-wrap gap-2">{project.stack.map((s, i) => <span key={s} className="rounded-xl border border-white/10 px-4 py-3 text-sm text-white/75" style={{ background: i === 0 ? "color-mix(in srgb, var(--world-accent) 12%, transparent)" : "transparent" }}>{s}</span>)}</div></article>
+        </div>}
+        {tab === "readme" && <div className="grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_240px]"><article className="world-panel min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-9">{loading ? <div className="flex items-center gap-3 py-12 text-white/55"><LoaderCircle size={18} className="animate-spin" /> Loading README from GitHub…</div> : error ? <div className="py-10 text-white/60">{error}<p className="mt-4"><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="underline">Open repository on GitHub</a></p></div> : <MarkdownView source={readme} />}</article><aside className="h-fit rounded-2xl border border-white/10 bg-white/[0.025] p-5"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">PROJECT LINKS</span><a href={repoUrl(project)} target="_blank" rel="noreferrer" className="mt-4 flex items-center gap-3 rounded-xl p-3 text-sm text-white/65 hover:bg-white/[0.05] hover:text-white"><Github size={17} /> GitHub repository <ArrowUpRight size={14} className="ml-auto" /></a><button onClick={() => setTab("docs")} className="flex w-full items-center gap-3 rounded-xl p-3 text-sm text-white/65 hover:bg-white/[0.05] hover:text-white"><FileText size={17} /> Browse docs <ArrowUpRight size={14} className="ml-auto" /></button></aside></div>}
+        {tab === "docs" && <div className="grid gap-6 pt-8 lg:grid-cols-[250px_minmax(0,1fr)]"><aside className="h-fit rounded-2xl border border-white/10 bg-white/[0.025] p-4"><div className="mb-3 flex items-center justify-between px-2"><span className="font-mono text-[10px] tracking-[0.2em] text-white/35">DOCUMENTS</span><span className="text-xs text-white/30">{docs.length}</span></div>{docs.length ? docs.map((doc) => <button key={doc.path} onClick={() => openDoc(doc)} className={"flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition " + (selectedDoc?.path === doc.path ? "bg-white/[0.08] text-white" : "text-white/55 hover:bg-white/[0.04] hover:text-white/85")}><FileText size={14} className="shrink-0" /><span className="truncate">{doc.name}</span></button>) : <p className="px-2 py-3 text-sm leading-6 text-white/40">{loading ? "Looking for docs…" : "No top-level Markdown files found in docs/."}</p>}<a href={"https://github.com/dominionthedev/" + slug + "/tree/HEAD/docs"} target="_blank" rel="noreferrer" className="mt-4 flex items-center gap-2 border-t border-white/10 px-2 pt-4 text-xs text-white/40 hover:text-white/80">Browse all docs on GitHub <ArrowUpRight size={12} /></a></aside><article className="world-panel min-w-0 rounded-2xl border border-white/10 bg-white/[0.035] p-5 sm:p-9">{!selectedDoc ? <div className="py-14 text-center"><BookOpen size={28} className="mx-auto text-white/25" /><h2 className="mt-4 text-xl font-medium text-white/80">Choose a document</h2><p className="mt-2 text-sm text-white/40">Project documentation is loaded directly from its repository.</p></div> : docLoading ? <div className="flex items-center gap-3 py-12 text-white/55"><LoaderCircle size={18} className="animate-spin" /> Loading {selectedDoc.name}…</div> : <><div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4"><h2 className="text-xl font-semibold text-white">{selectedDoc.name}</h2><a href={selectedDoc.html_url ?? ("https://github.com/dominionthedev/" + slug + "/blob/HEAD/" + selectedDoc.path)} target="_blank" rel="noreferrer" className="text-xs text-white/45 hover:text-white">View source <ArrowUpRight size={12} className="inline" /></a></div><MarkdownView source={docContent} /></>}</article></div>}
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Explorer: multi-directional world grid ---------- */
-function Explorer() {
+function Explorer({ onEnter }: { onEnter: (id: string) => void }) {
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [open, setOpen] = useState<string | null>(null);
   const lock = useRef(0);
@@ -127,7 +223,7 @@ function Explorer() {
               <div className={`relative w-full max-w-3xl transition-all duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${active ? "opacity-100" : "opacity-0"}`}
                 style={{ transform: active ? "translateZ(0) rotateX(0)" : "translateZ(-600px) rotateX(18deg)", filter: active ? "none" : "blur(12px)" }}>
                 <div className="pointer-events-none absolute -inset-20 -z-10 rounded-full opacity-60 blur-3xl" style={{ background: "var(--wash)" }} />
-                {active && <WorldCard p={p} i={i} expanded={open === p.id} onToggle={() => setOpen(open === p.id ? null : p.id)} />}
+                {active && <WorldCard p={p} i={i} expanded={open === p.id} onToggle={() => setOpen(open === p.id ? null : p.id)} onEnter={() => onEnter(p.id)} />}
               </div>
             </section>
           );
@@ -139,7 +235,7 @@ function Explorer() {
   );
 }
 
-function WorldCard({ p, i, expanded, onToggle }: { p: Project; i: number; expanded: boolean; onToggle: () => void }) {
+function WorldCard({ p, i, expanded, onToggle, onEnter }: { p: Project; i: number; expanded: boolean; onToggle: () => void; onEnter: () => void }) {
   return (
     <div>
       <p className="animate-rise font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground" style={{ animationDelay: "100ms" }}>
@@ -150,10 +246,7 @@ function WorldCard({ p, i, expanded, onToggle }: { p: Project; i: number; expand
       <div className="mt-6 flex animate-rise flex-wrap gap-2" style={{ animationDelay: "440ms" }}>
         {p.stack.map((s) => <span key={s} className="glass rounded-full px-3 py-1 font-mono text-xs">{s}</span>)}
       </div>
-      <button onClick={onToggle} className="mt-8 animate-rise rounded-full px-6 py-3 font-display font-semibold text-primary-foreground transition-all hover:scale-105 glow"
-        style={{ animationDelay: "560ms", background: "var(--hue)" }}>
-        {expanded ? "Collapse" : "Expand world"}
-      </button>
+      <div className="mt-8 flex flex-wrap gap-3 animate-rise" style={{ animationDelay: "560ms" }}><button onClick={onEnter} className="group inline-flex items-center gap-2 rounded-full px-6 py-3 font-display font-semibold text-primary-foreground transition-all duration-300 hover:scale-[1.03] hover:brightness-110 glow" style={{ background: "var(--hue)" }}>Enter world <ArrowUpRight size={16} /></button><button onClick={onToggle} className="glass rounded-full px-5 py-3 font-display font-semibold transition-all hover:bg-secondary">{expanded ? "Less info" : "Quick details"}</button></div>
       <div className={`grid transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${expanded ? "mt-6 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
         <div className="overflow-hidden">
           <div className="glass rounded-2xl p-6">
@@ -272,7 +365,7 @@ function Pomodoro() {
 }
 
 /* ---------- Desktop mode ---------- */
-function Desktop() {
+function Desktop({ onEnter }: { onEnter: (id: string) => void }) {
   const [wins, setWins] = useState<{ id: string; x: number; y: number; z: number }[]>([]);
   const z = useRef(1);
   const openWin = (id: string) => setWins((w) => w.some((v) => v.id === id) ? w.map((v) => v.id === id ? { ...v, z: ++z.current } : v)
@@ -329,7 +422,7 @@ function Desktop() {
 }
 
 /* ---------- Terminal mode ---------- */
-function TerminalMode({ setMode }: { setMode: (m: Mode) => void }) {
+function TerminalMode({ setMode, onEnter }: { setMode: (m: Mode) => void; onEnter: (id: string) => void }) {
   const [lines, setLines] = useState<{ t: string; c?: string }[]>([
     { t: "worlds-os v1.0 — catppuccin mocha", c: "var(--ctp-mauve)" },
     { t: "type `help` to begin." },
@@ -340,8 +433,9 @@ function TerminalMode({ setMode }: { setMode: (m: Mode) => void }) {
   const run = (cmd: string) => {
     const [c, arg] = cmd.trim().split(/\s+/);
     const out: { t: string; c?: string }[] = [{ t: `❯ ${cmd}`, c: "var(--ctp-green)" }];
-    if (c === "help") out.push({ t: "ls · open <id> · stack <tech> · mode <explorer|desktop> · clear" });
+    if (c === "help") out.push({ t: "ls · open <id> · enter <id> · stack <tech> · mode <explorer|desktop> · clear" });
     else if (c === "ls") projects.forEach((p) => out.push({ t: `${p.id.padEnd(10)} ${p.tagline}`, c: `var(--ctp-${p.accent})` }));
+    else if (c === "enter") { const p = projects.find((v) => v.id === arg); if (p) { onEnter(p.id); return; } out.push({ t: "not found: " + (arg ?? ""), c: "var(--ctp-red)" }); }
     else if (c === "open") {
       const p = projects.find((v) => v.id === arg);
       if (p) out.push({ t: `▌ ${p.name.toUpperCase()} (${p.year})`, c: `var(--ctp-${p.accent})` }, { t: p.description }, { t: `stack: ${p.stack.join(", ")}`, c: "var(--ctp-subtext)" });
