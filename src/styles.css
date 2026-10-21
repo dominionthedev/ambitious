@@ -47,6 +47,7 @@
 
 /* Catppuccin Mocha */
 :root {
+  color-scheme: dark;
   --radius: 0.9rem;
   --ctp-crust: oklch(0.17 0.02 285);
   --ctp-mantle: oklch(0.2 0.022 285);
@@ -82,15 +83,27 @@
 
 @layer base {
   * { border-color: var(--color-border); }
+  html { min-width: 320px; background: var(--ctp-crust); }
   body {
+    margin: 0;
     background: var(--ctp-crust);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+  button, input, textarea { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--ctp-lavender);
+    outline-offset: 3px;
+  }
+  ::selection { color: var(--ctp-crust); background: var(--ctp-mauve); }
+  * { scrollbar-color: var(--ctp-overlay0) transparent; scrollbar-width: thin; }
 }
 
-/* Backgrounds per mode */
+/* Mode-specific atmospheres */
 @utility bg-scratchy {
   background-color: var(--ctp-base);
   background-image:
@@ -118,6 +131,7 @@
 
 @utility glass {
   background: var(--card);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid var(--border);
 }
@@ -130,17 +144,33 @@
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(60px) scale(0.96); filter: blur(10px); }
+  from { opacity: 0; transform: translateY(32px) scale(0.985); filter: blur(8px); }
   to { opacity: 1; transform: none; filter: none; }
 }
 @keyframes wash-up {
-  from { opacity: 0; transform: translateY(40%); }
+  from { opacity: 0; transform: translateY(24%); }
   to { opacity: 1; transform: none; }
 }
 @keyframes pulse-glow { 50% { opacity: 0.45; } }
 @keyframes blink { 50% { opacity: 0; } }
 
-@utility animate-rise { animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
-@utility animate-wash { animation: wash-up 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@utility animate-rise { animation: rise 0.75s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@utility animate-wash { animation: wash-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @utility animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
 @utility animate-blink { animation: blink 1s steps(1) infinite; }
+
+/* Motion is an enhancement, never a requirement for using the interface. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep the project world usable on smaller screens. */
+@media (max-width: 640px) {
+  :root { --radius: 0.75rem; }
+  body { overflow: hidden; }
+}
