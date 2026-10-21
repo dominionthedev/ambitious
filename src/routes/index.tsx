@@ -78,6 +78,7 @@ function Sidebar({ mode, setMode, pad, setPad }: { mode: Mode; setMode: (m: Mode
 /* ---------- Project worlds ---------- */
 type WorldTab = "overview" | "readme" | "docs";
 type RepoDoc = { name: string; path: string; type: string; html_url?: string };
+type RepoMeta = { stargazers_count?: number; forks_count?: number; language?: string | null };
 function repoSlug(id: string) { return id === "timeline-nvim" ? "timeline.nvim" : id === "git-yazi" ? "git.yazi" : id; }
 function decodeRepoText(content: string) {
   const bytes = Uint8Array.from(atob(content.replace(/\n/g, "")), (char) => char.charCodeAt(0));
@@ -151,10 +152,13 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
   const [tab, setTab] = useState<WorldTab>("overview"), [readme, setReadme] = useState("");
   const [docs, setDocs] = useState<RepoDoc[]>([]), [selectedDoc, setSelectedDoc] = useState<RepoDoc | null>(null), [docContent, setDocContent] = useState("");
   const [loading, setLoading] = useState(true), [docLoading, setDocLoading] = useState(false), [error, setError] = useState("");
+  const [repoMeta, setRepoMeta] = useState<RepoMeta | null>(null);
   const slug = repoSlug(project.id);
   const style = { ...hue(project), "--world-accent": "var(--hue)" } as CSSProperties;
   useEffect(() => {
     let cancelled = false;
+    setRepoMeta(null);
+    fetch("https://api.github.com/repos/dominionthedev/" + slug, { headers: { Accept: "application/vnd.github+json" } }).then((r) => r.ok ? r.json() : null).then((meta) => { if (!cancelled) setRepoMeta(meta); }).catch(() => {});
     setLoading(true); setError(""); setReadme(""); setDocs([]); setSelectedDoc(null); setDocContent("");
     const headers = { Accept: "application/vnd.github+json" };
     Promise.all([
@@ -193,7 +197,7 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
             <p className="mt-6 max-w-2xl text-lg leading-8 text-white/65 sm:text-xl">{project.tagline}</p><div className="mt-7 flex flex-wrap gap-2">{project.stack.map((s) => <span key={s} className="rounded-full border border-white/10 bg-white/[0.045] px-3 py-1.5 font-mono text-[11px] text-white/70">{s}</span>)}</div>
           </div>
           <div className="world-signal relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035] p-6 sm:p-8"><div className="absolute -right-8 -top-10 h-40 w-40 rounded-full blur-3xl opacity-25" style={{ background: "var(--world-accent)" }} /><div className="relative flex items-center justify-between"><span className="font-mono text-[10px] tracking-[0.2em] text-white/45">WORLD INDEX</span><Sparkles size={17} style={{ color: "var(--world-accent)" }} /></div>
-            <p className="relative mt-5 text-2xl font-medium leading-snug text-white/90">{project.description}</p><div className="relative mt-8 grid grid-cols-3 gap-3"><div><div className="text-2xl font-semibold text-white">{project.year}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Started</div></div><div><div className="text-2xl font-semibold text-white">{project.stars}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Stars*</div></div><div><div className="text-2xl font-semibold text-white">{project.forks}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Forks*</div></div></div><p className="relative mt-5 text-[10px] text-white/35">*Portfolio snapshot; repository metrics may have changed.</p>
+            <p className="relative mt-5 text-2xl font-medium leading-snug text-white/90">{project.description}</p><div className="relative mt-8 grid grid-cols-3 gap-3"><div><div className="text-2xl font-semibold text-white">{project.year}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Started</div></div><div><div className="text-2xl font-semibold text-white">{repoMeta?.stargazers_count ?? project.stars}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Stars</div></div><div><div className="text-2xl font-semibold text-white">{repoMeta?.forks_count ?? project.forks}</div><div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">Forks</div></div></div><p className="relative mt-5 text-[10px] text-white/35">{repoMeta?.language ? "Primary language: " + repoMeta.language + " · " : ""}{repoMeta ? "Live repository metadata" : "Repository metrics are portfolio snapshots until GitHub responds."}</p>
           </div>
         </div>
         <div className="mt-16 border-b border-white/10"><nav className="flex flex-wrap gap-2" aria-label="Project world sections">
