@@ -119,11 +119,11 @@ function ProjectWorld({ project, onClose }: { project: Project; onClose: () => v
     const headers = { Accept: "application/vnd.github+json" };
     Promise.all([
       fetch("https://api.github.com/repos/dominionthedev/" + slug + "/readme", { headers }).then(async (r) => { if (!r.ok) throw new Error("README unavailable"); return r.json(); }),
-      fetch("https://api.github.com/repos/dominionthedev/" + slug + "/contents/docs", { headers }).then(async (r) => r.ok ? r.json() : []),
+      fetch("https://api.github.com/repos/dominionthedev/" + slug + "/git/trees/HEAD?recursive=1", { headers }).then(async (r) => { if (!r.ok) return []; const tree = await r.json(); return (tree.tree ?? []).filter((x: { path: string; type: string }) => x.type === "blob" && /\.(md|mdx|txt)$/i.test(x.path) && (x.path.startsWith("docs/") || x.path.startsWith("doc/") || (x.path.includes("/") && x.path.toLowerCase() !== "readme.md"))); }),
     ]).then(([r, d]) => {
       if (cancelled) return;
       setReadme(decodeRepoText(r.content ?? "")); setReadmePath(r.path ?? "README.md");
-      setDocs(Array.isArray(d) ? d.filter((x: RepoDoc) => x.type === "file" && /\.(md|mdx|txt)$/i.test(x.name)) : []);
+      setDocs(Array.isArray(d) ? d.map((x: { path: string }) => ({ path: x.path, name: x.path.split("/").pop() ?? x.path, type: "file" })) : []);
     }).catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : "Could not load repository content."); }).finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [slug]);
