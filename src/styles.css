@@ -174,3 +174,201 @@
   :root { --radius: 0.75rem; }
   body { overflow: hidden; }
 }
+
+/* Project worlds: cinematic depth, restrained motion, and project-specific light */
+@keyframes world-enter {
+  from { opacity: 0; transform: translateY(24px) scale(.985); filter: blur(10px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes world-orbit {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(18px, -22px, 0) scale(1.08); }
+}
+@keyframes world-sheen {
+  from { transform: translateX(-140%) skewX(-18deg); }
+  to { transform: translateX(220%) skewX(-18deg); }
+}
+.world-shell {
+  isolation: isolate;
+  color: var(--ctp-text);
+  background:
+    radial-gradient(ellipse at 78% 12%, color-mix(in oklab, var(--world-accent) 16%, transparent), transparent 42%),
+    radial-gradient(ellipse at 8% 55%, color-mix(in oklab, var(--world-accent) 9%, transparent), transparent 40%),
+    linear-gradient(145deg, #0b0a12 0%, #11101b 48%, #090910 100%);
+  animation: world-enter .72s cubic-bezier(.16, 1, .3, 1) both;
+}
+.world-shell::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  opacity: .18;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.42) 1px, transparent 0);
+  background-size: 38px 38px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+.world-ambient {
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--world-accent) 10%, transparent), transparent 65%);
+}
+.world-orb {
+  z-index: -1;
+  width: min(40vw, 520px);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(100px);
+  opacity: .09;
+  background: var(--world-accent);
+  animation: world-orbit 16s ease-in-out infinite;
+}
+.world-orb-a { top: 12%; right: -12%; }
+.world-orb-b { bottom: -22%; left: -14%; animation-delay: -7s; opacity: .06; }
+.world-title {
+  color: #f5f2ff;
+  text-shadow: 0 0 70px color-mix(in oklab, var(--world-accent) 22%, transparent);
+  animation: world-enter .8s cubic-bezier(.16, 1, .3, 1) both;
+}
+.world-signal, .world-panel {
+  position: relative;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 80px -48px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.035);
+  animation: world-enter .85s cubic-bezier(.16, 1, .3, 1) both;
+}
+.world-signal::after, .world-panel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(110deg, transparent 25%, color-mix(in oklab, var(--world-accent) 8%, transparent) 50%, transparent 72%);
+  transition: opacity .35s ease;
+}
+.world-signal:hover::after, .world-panel:hover::after { opacity: 1; }
+.world-panel { animation-delay: 80ms; }
+.world-markdown { overflow-wrap: anywhere; }
+.world-markdown pre { max-width: 100%; }
+.world-markdown code { font-family: var(--font-mono); }
+.world-terminal .world-shell { font-family: var(--font-mono); }
+@media (prefers-reduced-motion: reduce) {
+  .world-shell, .world-title, .world-signal, .world-panel, .world-orb {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 640px) {
+  .world-orb { filter: blur(70px); opacity: .07; }
+}
+
+/* Distinct world archetypes: one system, different project personalities */
+.world-terminal {
+  background:
+    linear-gradient(rgba(10, 13, 15, .92), rgba(10, 13, 15, .96)),
+    repeating-linear-gradient(0deg, transparent 0 4px, rgba(255,255,255,.025) 5px 6px),
+    #080d0b;
+}
+.world-terminal::before {
+  opacity: .12;
+  background-size: 4px 4px;
+  background-image: linear-gradient(90deg, rgba(100,255,170,.13) 1px, transparent 1px), linear-gradient(rgba(100,255,170,.08) 1px, transparent 1px);
+}
+.world-terminal .world-title {
+  font-family: var(--font-mono);
+  letter-spacing: -.075em;
+  text-shadow: 0 0 42px color-mix(in oklab, var(--world-accent) 35%, transparent);
+}
+.world-terminal .world-signal, .world-terminal .world-panel {
+  border-radius: .75rem;
+  border-color: color-mix(in oklab, var(--world-accent) 20%, transparent);
+  background: rgba(8, 18, 14, .48);
+  box-shadow: inset 0 1px 0 rgba(150,255,190,.035), 0 18px 70px -50px rgba(0,0,0,.9);
+}
+.world-studio {
+  background:
+    radial-gradient(ellipse at 12% 15%, color-mix(in oklab, var(--world-accent) 17%, transparent), transparent 45%),
+    radial-gradient(ellipse at 90% 80%, rgba(250,180,130,.08), transparent 40%),
+    linear-gradient(135deg, #16111b, #100e18 55%, #171019);
+}
+.world-studio .world-title {
+  letter-spacing: -.085em;
+  font-weight: 700;
+  text-shadow: 0 8px 70px color-mix(in oklab, var(--world-accent) 30%, transparent);
+}
+.world-studio .world-signal, .world-studio .world-panel {
+  border-radius: 1.5rem;
+  background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  box-shadow: 0 24px 90px -52px color-mix(in oklab, var(--world-accent) 30%, transparent), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.world-isolated {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--world-accent) 13%, transparent), transparent 55%),
+    linear-gradient(180deg, #0c0d13, #0b0b10 55%, #08090e);
+}
+.world-isolated .world-title { letter-spacing: -.045em; }
+.world-isolated .world-signal, .world-isolated .world-panel {
+  border-radius: .8rem;
+  border-color: color-mix(in oklab, var(--world-accent) 16%, transparent);
+  background: rgba(255,255,255,.018);
+}
+
+/* Per-project signatures. Each world can evolve independently without forking the shell. */
+.world-shell[data-world="loom"] {
+  background:
+    radial-gradient(ellipse at 82% 18%, color-mix(in oklab, var(--world-accent) 19%, transparent), transparent 36%),
+    repeating-linear-gradient(135deg, transparent 0 54px, rgba(255,255,255,.018) 55px 56px),
+    linear-gradient(135deg, #100d1b, #090a12 72%);
+}
+.world-shell[data-world="loom"] .world-signal { border-radius: 1rem 2rem 1rem 2rem; }
+.world-shell[data-world="finite"] {
+  background:
+    radial-gradient(ellipse at 25% 10%, color-mix(in oklab, var(--world-accent) 20%, transparent), transparent 40%),
+    radial-gradient(ellipse at 85% 70%, rgba(255,180,120,.08), transparent 38%),
+    linear-gradient(145deg, #17101d, #0c0a14);
+}
+.world-shell[data-world="finite"] .world-title { letter-spacing: -.09em; }
+.world-shell[data-world="runbox"] {
+  background:
+    linear-gradient(90deg, transparent 49.8%, rgba(255,255,255,.025) 50%, transparent 50.2%),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(145deg, #0a1117, #090b11);
+  background-size: auto, 100% 44px, auto;
+}
+.world-shell[data-world="runbox"] .world-panel,
+.world-shell[data-world="runbox"] .world-signal { border-radius: .6rem; }
+.world-shell[data-world="aether"] {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in oklab, var(--world-accent) 17%, transparent), transparent 50%),
+    linear-gradient(180deg, #100d1b, #07070d);
+}
+.world-shell[data-world="aether"] .world-title { font-family: var(--font-mono); letter-spacing: -.1em; }
+.world-shell[data-world="ollacloud"] {
+  background:
+    radial-gradient(ellipse at 80% 8%, color-mix(in oklab, var(--world-accent) 20%, transparent), transparent 42%),
+    radial-gradient(ellipse at 20% 90%, rgba(100,160,255,.08), transparent 45%),
+    linear-gradient(145deg, #09121e, #0b0b14 70%);
+}
+.world-shell[data-world="odd"] {
+  background:
+    radial-gradient(ellipse at 70% 40%, color-mix(in oklab, var(--world-accent) 12%, transparent), transparent 40%),
+    repeating-linear-gradient(45deg, transparent 0 28px, rgba(255,255,255,.018) 29px 30px),
+    #0c0b13;
+}
+.world-shell[data-world="odd"] .world-title { transform: rotate(-2deg); transform-origin: left center; }
+.world-shell[data-world="site"] .world-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -.095em; }
+.world-shell[data-world="panewatch"] .world-signal { border-left: 2px solid var(--world-accent); }
+.world-shell[data-world="termfx"] .world-title,
+.world-shell[data-world="drop"] .world-title,
+.world-shell[data-world="leak"] .world-title,
+.world-shell[data-world="timeline-nvim"] .world-title,
+.world-shell[data-world="neobar"] .world-title,
+.world-shell[data-world="git-yazi"] .world-title {
+  font-family: var(--font-mono);
+  letter-spacing: -.075em;
+}
+.world-shell[data-world="alfig"] .world-signal { border-radius: 2rem .75rem 2rem .75rem; }
+.world-shell[data-world="mushmellow"] .world-signal {
+  border-radius: 2rem;
+  background: radial-gradient(ellipse at 90% 0%, color-mix(in oklab, var(--world-accent) 12%, transparent), transparent 65%), rgba(255,255,255,.025);
+}
