@@ -29,7 +29,7 @@ const ROWS = Math.ceil(projects.length / COLS);
 function Index() {
   const [mode, setMode] = useState<Mode>("explorer");
   const [pad, setPad] = useState(false);
-  const current = projects[0];
+  const current = projects[0]!;
   return (
     <main className={`relative h-screen w-screen overflow-hidden transition-[background] duration-700 ${modeBg[mode]}`} style={hue(current)}>
       <div key={mode} className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 animate-wash animate-pulse-glow" style={{ background: "var(--wash)" }} />
