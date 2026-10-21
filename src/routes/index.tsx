@@ -79,7 +79,10 @@ function Explorer() {
   const [open, setOpen] = useState<string | null>(null);
   const lock = useRef(0);
   const move = useCallback((dx: number, dy: number) => {
-    setPos((p) => ({ x: Math.min(COLS - 1, Math.max(0, p.x + dx)), y: Math.min(ROWS - 1, Math.max(0, p.y + dy)) }));
+    setPos((p) => {
+      const x = Math.min(COLS - 1, Math.max(0, p.x + dx)), y = Math.min(ROWS - 1, Math.max(0, p.y + dy));
+      return y * COLS + x > projects.length - 1 ? p : { x, y };
+    });
   }, []);
 
   useEffect(() => {
