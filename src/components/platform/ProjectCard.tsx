@@ -1,0 +1,5 @@
+import { Link } from '@tanstack/react-router';
+import { ArrowUpRight, Star } from 'lucide-react';
+import { projectArtwork, svgDataUrl } from '@/lib/artwork';
+import type { Product } from '@/lib/prism';
+export function ProjectCard({project:p}:{project:Product}){return <Link to="/world/$handle/project/$projectId" params={{handle:p.handle,projectId:p.id}} className={`project-card accent-${p.accent}`}><div className="project-art"><img src={svgDataUrl(projectArtwork(p,undefined,p.handle))} width={1200} height={630} loading="lazy" alt={`${p.name} artwork`}/><ArrowUpRight className="art-arrow"/></div><div className="pt-4 flex justify-between gap-3"><h3 className="font-display text-xl">{p.name}</h3>{p.stars!==undefined&&<span className="flex gap-1 text-xs text-muted-foreground items-center"><Star size={12}/>{p.stars}</span>}</div><p className="text-muted-foreground text-sm mt-1">{p.tagline}</p><div className="flex justify-between mt-4 font-mono text-[10px] text-muted-foreground"><span>@{p.handle}</span><span>{p.stack.slice(0,2).join(' / ')}</span></div></Link>;}
