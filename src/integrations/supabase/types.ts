@@ -14,7 +14,138 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          accent: string
+          created_at: string
+          description: string
+          github_url: string
+          id: string
+          name: string
+          site_url: string
+          stack: string[]
+          tagline: string
+          world_id: string
+        }
+        Insert: {
+          accent?: string
+          created_at?: string
+          description?: string
+          github_url?: string
+          id?: string
+          name: string
+          site_url?: string
+          stack?: string[]
+          tagline?: string
+          world_id: string
+        }
+        Update: {
+          accent?: string
+          created_at?: string
+          description?: string
+          github_url?: string
+          id?: string
+          name?: string
+          site_url?: string
+          stack?: string[]
+          tagline?: string
+          world_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_world_id_fkey"
+            columns: ["world_id"]
+            isOneToOne: false
+            referencedRelation: "worlds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      saved_projects: {
+        Row: {
+          created_at: string
+          note: string
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          note?: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          note?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_projects_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      worlds: {
+        Row: {
+          accent: string
+          bio: string
+          created_at: string
+          handle: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          accent?: string
+          bio?: string
+          created_at?: string
+          handle: string
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          accent?: string
+          bio?: string
+          created_at?: string
+          handle?: string
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worlds_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
