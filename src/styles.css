@@ -79,6 +79,10 @@
 
   --glow: 0 0 40px -6px color-mix(in oklab, var(--hue, var(--ctp-mauve)) 70%, transparent);
   --wash: radial-gradient(120% 80% at 50% 110%, color-mix(in oklab, var(--hue, var(--ctp-mauve)) 35%, transparent), transparent 60%);
+  --platform-bg: oklch(0.16 0.009 285);
+  --platform-panel: oklch(0.205 0.015 285);
+  --hero-shade: linear-gradient(90deg, var(--platform-bg) 0%, transparent 75%);
+  --platform-shadow: 0 24px 60px -30px color-mix(in oklab, var(--ctp-crust) 80%, transparent);
 }
 
 @layer base {

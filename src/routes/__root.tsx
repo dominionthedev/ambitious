@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from '@/components/platform/AuthProvider';
+import { Toaster } from '@/components/ui/sonner';
 
 function NotFoundComponent() {
   return (
@@ -78,13 +80,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Worlds — Project Showcase" },
-      { name: "description", content: "An interactive project showcase." },
-      { property: "og:title", content: "Worlds — Project Showcase" },
-      { property: "og:description", content: "An interactive project showcase." },
+      { title: "PRISM — A different light on what you build" },
+      { name: "description", content: "Distinct worlds for independent ideas." },
+      { property: "og:title", content: "PRISM" },
+      { property: "og:description", content: "Distinct worlds for independent ideas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -122,7 +123,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthProvider><Outlet /><Toaster /></AuthProvider>
     </QueryClientProvider>
   );
 }
