@@ -1,7 +1,8 @@
-# PRISM foundation
-- [x] Branded homepage and global project/world discovery
-- [x] Single world presentation without desktop or terminal controls
-- [x] Cloud creator profiles, world claiming, project editing and visitor saves
-- [x] Email sign-in, signup and password reset
-- [x] Verify public discovery, project navigation, world switching and signed-out protection
-- [ ] Verify signed-in claiming, project creation and collection persistence — blocked until a creator signs up and confirms email; no auth users exist yet
+# Ambitious foundation
+- [ ] Define and approve the new main design and shareable prototype scope
+- [ ] Remove hardcoded personal showcase injection; preserve existing creator-owned data
+- [ ] Rebrand public pages and creator tools as Ambitious
+- [ ] Support creator-owned projects, products, theories and other work
+- [ ] Provide a default design, templates and bounded custom identity with logos, icons and motion
+- [ ] Replace the previous visitor-tool presentation
+- [ ] Verify signed-in creation, customization, publication and public readback
