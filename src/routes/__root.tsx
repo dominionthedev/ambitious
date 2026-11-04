@@ -80,16 +80,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PRISM — A different light on what you build" },
-      { name: "description", content: "Distinct worlds for independent ideas." },
-      { property: "og:title", content: "PRISM" },
-      { property: "og:description", content: "Distinct worlds for independent ideas." },
+      { title: "Ambitious — Work in becoming" },
+      { name: "description", content: "A home for creators, their work and what comes next." },
+      { property: "og:title", content: "Ambitious" },
+      { property: "og:description", content: "A home for creators, their work and what comes next." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Lugrasimo&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
