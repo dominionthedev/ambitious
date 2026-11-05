@@ -5,10 +5,10 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from './AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
-export function Shell({children}:{children:ReactNode}) {
+export function Shell({children,immersive=false}:{children:ReactNode;immersive?:boolean}) {
   const {user}=useAuth(); const nav=useNavigate(); const cache=useQueryClient(); const path=useLocation().pathname;
   const [open,setOpen]=useState(false);
-  return <div className="platform min-h-screen bg-background">
+  return <div className={`platform min-h-screen bg-background ${immersive?'platform-immersive':''}`}>
     <header className="platform-header"><Link to="/" className="brand">a<span className="text-primary">.</span></Link><span className="header-edition">AMBITION HAS A HOME.</span>
       <div className={`corner-navigation ${open?'is-open':''}`} onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)}>
         <nav id="corner-menu" aria-label="Main navigation" inert={!open}>

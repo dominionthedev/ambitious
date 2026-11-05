@@ -1,4 +1,5 @@
 # Ambitious foundation
+- [ ] Rebuild the homepage with a procedural animated cyan-and-rose surface; no generated images
 - [ ] Present the new cyan/rose ambient design for review
 - [ ] Compare current overlapping platforms and clarify Ambitious differentiation
 - [ ] Define and approve the new main design and shareable prototype scope
