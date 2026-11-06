@@ -12,5 +12,4 @@
 - PRISM uses separate public homepage, discovery, world and project routes; creator management and collections live under the authenticated layout so public showcases remain shareable.
 - Cloud world/product data uses authenticated server functions for writes and a publishable public client for reads; visitor collections are private under RLS.
 - The original DominionDev showcase is a read-only built-in world, not an unclaimed user account; new worlds are owned through profiles.
-- The Ambitious homepage is an isolated brand study, not seeded creator content; keep review examples out of the public catalog so no invented profiles or statistics become platform data.
-- Use global semantic tokens and a bundled material photograph for the Ambitious brand surface; keep motion decorative and respect reduced-motion preferences.
+- Use semantic Catppuccin accent classes and deterministic artwork for project surfaces, with PRISM photography reserved for the homepage brand.
