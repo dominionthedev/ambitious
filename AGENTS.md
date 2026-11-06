@@ -13,4 +13,4 @@
 - Cloud world/product data uses authenticated server functions for writes and a publishable public client for reads; visitor collections are private under RLS.
 - The original DominionDev showcase is a read-only built-in world, not an unclaimed user account; new worlds are owned through profiles.
 - The Ambitious homepage is an isolated brand study, not seeded creator content; keep review examples out of the public catalog so no invented profiles or statistics become platform data.
-- Use global semantic tokens and a client-mounted procedural WebGL surface for Ambitious atmosphere; do not substitute image assets, and respect reduced-motion preferences.
+- Use global semantic tokens and a bundled material photograph for the Ambitious brand surface; keep motion decorative and respect reduced-motion preferences.
