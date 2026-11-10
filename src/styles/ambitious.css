@@ -109,11 +109,11 @@
   width: 100%;
   height: 105%;
   left: -28%;
-  bottom: -58%;
+  bottom: -50%;
   border-radius: 48% 52% 45% 55%;
-  opacity: .76;
+  opacity: .9;
   filter: blur(72px);
-  background: radial-gradient(ellipse at 52% 34%, color-mix(in oklab, var(--amb-cyan) 82%, transparent) 0%, color-mix(in oklab, var(--amb-cyan) 35%, transparent) 31%, transparent 67%);
+  background: radial-gradient(ellipse at 52% 34%, color-mix(in oklab, var(--amb-cyan) 92%, transparent) 0%, color-mix(in oklab, var(--amb-cyan) 43%, transparent) 31%, transparent 67%);
   animation: amb-bloom 18s cubic-bezier(.45,0,.55,1) infinite alternate;
 }
 .ambient-wash-rose {
