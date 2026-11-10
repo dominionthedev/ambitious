@@ -1,5 +1,5 @@
 # Ambitious foundation
-- [ ] Define and approve the new main design and shareable prototype scope
+- [ ] Review the new Ambitious homepage design and proposed Makers / Studios / Pursuits vocabulary
 - [ ] Remove hardcoded personal showcase injection; preserve existing creator-owned data
 - [ ] Rebrand public pages and creator tools as Ambitious
 - [ ] Support creator-owned projects, products, theories and other work
