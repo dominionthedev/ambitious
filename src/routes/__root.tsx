@@ -80,16 +80,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PRISM — A different light on what you build" },
-      { name: "description", content: "Distinct worlds for independent ideas." },
-      { property: "og:title", content: "PRISM" },
-      { property: "og:description", content: "Distinct worlds for independent ideas." },
+      { title: "Ambitious — Give ambition a place to live" },
+      { name: "description", content: "A living studio for everything you’re making." },
+      { property: "og:title", content: "Ambitious" },
+      { property: "og:description", content: "A living studio for everything you’re making." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,300..700;1,9..144,0..100,0..1,300..700&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" },
       {
         rel: "stylesheet",
         href: appCss,
