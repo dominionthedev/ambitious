@@ -1,5 +1,5 @@
 # Ambitious foundation
-- [ ] Review the new Ambitious homepage design and proposed Makers / Studios / Pursuits vocabulary
+- [x] Review and approve the Ambitious homepage and Makers / Ateliers / Pursuits vocabulary; reduce grain
 - [ ] Remove hardcoded personal showcase injection; preserve existing creator-owned data
 - [ ] Rebrand public pages and creator tools as Ambitious
 - [ ] Support creator-owned projects, products, theories and other work
