@@ -144,7 +144,7 @@
 .ambient-contours {
   position: absolute;
   inset: -20%;
-  opacity: .24;
+  opacity: .34;
   transform: perspective(700px) rotateX(57deg) translateY(24%);
   transform-origin: 50% 100%;
   background: repeating-radial-gradient(ellipse at 48% 100%, transparent 0 52px, var(--amb-line-bright) 53px 54px, transparent 55px 82px);
