@@ -163,10 +163,10 @@
 .ambient-grain {
   position: absolute;
   inset: -60%;
-  opacity: .19;
+  opacity: .045;
   mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-  animation: amb-grain .28s steps(2) infinite;
+  animation: none;
 }
 @keyframes amb-bloom {
   0% { transform: translate3d(-4%, 7%, 0) scale(.88) rotate(-4deg); opacity: .48; }

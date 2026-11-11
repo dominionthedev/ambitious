@@ -38,7 +38,7 @@ export function Homepage() {
             <Link to="/explore" onClick={() => setMenuOpen(false)}>Explore</Link>
             <Link to="/auth" onClick={() => setMenuOpen(false)}>Sign in</Link>
             <Link className="amb-menu-cta" to="/auth" onClick={() => setMenuOpen(false)}>
-              Start your studio <ArrowUpRight />
+              Start your Atelier <ArrowUpRight />
             </Link>
           </nav>
           <button
@@ -73,12 +73,12 @@ export function Homepage() {
               <em>a place to live.</em>
             </h1>
             <p className="amb-hero-intro amb-enter amb-enter-three">
-              One beautifully yours studio for projects, products, theories and
+              One beautifully yours Atelier for projects, products, theories and
               ideas—from the first spark to whatever comes next.
             </p>
             <div className="amb-hero-actions amb-enter amb-enter-four">
               <Link to="/auth" className="amb-primary-action">
-                Start your studio <ArrowUpRight />
+                Start your Atelier <ArrowUpRight />
               </Link>
               <Link to="/explore" className="amb-text-action">
                 Explore pursuits <ArrowUpRight />
@@ -87,16 +87,16 @@ export function Homepage() {
           </div>
 
           <div className="amb-specimen-wrap amb-enter amb-enter-three">
-            <span className="amb-specimen-caption">A STUDIO, TAKING SHAPE</span>
-            <section className="amb-specimen" aria-label="Example studio layout">
+            <span className="amb-specimen-caption">AN ATELIER, TAKING SHAPE</span>
+            <section className="amb-specimen" aria-label="Example Atelier layout">
               <div className="amb-specimen-topline">
-                <span>STUDIO / YOUR HANDLE</span>
+                <span>ATELIER / YOUR HANDLE</span>
                 <span className="amb-live-label"><i /> LIVE</span>
               </div>
               <div className="amb-specimen-identity">
                 <BrandMark className="amb-specimen-mark" />
                 <div>
-                  <strong>your studio</strong>
+                  <strong>your atelier</strong>
                   <span>Maker of things that matter.</span>
                 </div>
               </div>
@@ -133,10 +133,10 @@ export function Homepage() {
           <div className="amb-section-intro">
             <div>
               <p className="amb-section-index">01 / THE IDEA</p>
-              <h2>Not a portfolio.<br /><em>A living studio.</em></h2>
+              <h2>Not a portfolio.<br /><em>A living Atelier.</em></h2>
             </div>
             <p>
-              A portfolio says what you finished. Your Studio shows what you’re
+              A portfolio says what you finished. Your Atelier shows what you’re
               making, where it’s going, and why someone should follow along.
             </p>
           </div>
@@ -228,7 +228,7 @@ export function Homepage() {
             <Reveal delay={160}>
               <article className="amb-kit-card">
                 <span className="amb-kit-number">02</span>
-                <div><h3>Design kit</h3><p>Layouts, components, templates and interactions that turn your identity into a working Studio.</p></div>
+                <div><h3>Design kit</h3><p>Layouts, components, templates and interactions that turn your identity into a working Atelier.</p></div>
                 <ArrowUpRight />
               </article>
             </Reveal>
@@ -264,7 +264,7 @@ export function Homepage() {
       <section className="amb-final-cta">
         <div className="amb-final-light" aria-hidden="true" />
         <Reveal>
-          <p className="amb-small-label">YOUR STUDIO IS WAITING</p>
+          <p className="amb-small-label">YOUR ATELIER IS WAITING</p>
           <h2>What are you<br /><em>making?</em></h2>
           <Link to="/auth" className="amb-primary-action">
             Begin on Ambitious <ArrowUpRight />

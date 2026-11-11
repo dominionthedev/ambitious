@@ -9,13 +9,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A living studio for your projects, products, theories and ideas. Share what you’re making, build your identity, and let people follow what comes next.",
+          "A living Atelier for your projects, products, theories and ideas. Share what you’re making, build your identity, and let people follow what comes next.",
       },
       { property: "og:title", content: "Ambitious — Give ambition a place to live" },
       {
         property: "og:description",
         content:
-          "One beautifully yours studio for projects, products, theories and ideas—from first spark to whatever comes next.",
+          "One beautifully yours Atelier for projects, products, theories and ideas—from first spark to whatever comes next.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
