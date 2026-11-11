@@ -21,9 +21,15 @@ export type Database = {
           description: string
           github_url: string
           id: string
+          kind: string
+          logo_url: string
+          milestone_label: string
           name: string
+          preview_url: string
+          release_at: string | null
           site_url: string
           stack: string[]
+          stage: string
           tagline: string
           world_id: string
         }
@@ -33,9 +39,15 @@ export type Database = {
           description?: string
           github_url?: string
           id?: string
+          kind?: string
+          logo_url?: string
+          milestone_label?: string
           name: string
+          preview_url?: string
+          release_at?: string | null
           site_url?: string
           stack?: string[]
+          stage?: string
           tagline?: string
           world_id: string
         }
@@ -45,9 +57,15 @@ export type Database = {
           description?: string
           github_url?: string
           id?: string
+          kind?: string
+          logo_url?: string
+          milestone_label?: string
           name?: string
+          preview_url?: string
+          release_at?: string | null
           site_url?: string
           stack?: string[]
+          stage?: string
           tagline?: string
           world_id?: string
         }
@@ -115,8 +133,11 @@ export type Database = {
           created_at: string
           handle: string
           id: string
+          logo_url: string
+          motion: string
           name: string
           owner_id: string
+          template: string
         }
         Insert: {
           accent?: string
@@ -124,8 +145,11 @@ export type Database = {
           created_at?: string
           handle: string
           id?: string
+          logo_url?: string
+          motion?: string
           name: string
           owner_id: string
+          template?: string
         }
         Update: {
           accent?: string
@@ -133,8 +157,11 @@ export type Database = {
           created_at?: string
           handle?: string
           id?: string
+          logo_url?: string
+          motion?: string
           name?: string
           owner_id?: string
+          template?: string
         }
         Relationships: [
           {

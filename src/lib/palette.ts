@@ -1,25 +1,37 @@
-import type { Project } from "@/data/projects";
+export const accents = ["cyan", "rose", "amber", "violet", "verdant", "azure"] as const;
+export type Accent = (typeof accents)[number];
 
-export type Accent = Project["accent"];
+// Hex values are used only inside exported SVG artwork, where CSS variables cannot reach.
+export const tones: Record<Accent, string> = {
+  cyan: "#8ce8dc",
+  rose: "#e68abf",
+  amber: "#e8c88f",
+  violet: "#b8a4e8",
+  verdant: "#a6d9a8",
+  azure: "#91bce8",
+};
 
-// Catppuccin Mocha in hex — used where CSS variables cannot reach (exported SVG/PNG artwork).
-export const ctp = {
-  crust: "#11111b",
-  mantle: "#181825",
-  base: "#1e1e2e",
-  surface0: "#313244",
-  overlay0: "#6c7086",
-  text: "#cdd6f4",
-  subtext: "#a6adc8",
-  mauve: "#cba6f7",
-  peach: "#fab387",
-  teal: "#94e2d5",
-  sky: "#89dceb",
-  pink: "#f5c2e7",
-  green: "#a6e3a1",
-  yellow: "#f9e2af",
-  red: "#f38ba8",
-  lavender: "#b4befe",
+export const artworkTones = {
+  crust: "#091216",
+  mantle: "#101c21",
+  base: "#14252a",
+  surface: "#1d3439",
+  text: "#eaf5f1",
+  subtext: "#a2b9b8",
 } as const;
 
-export const accents: Accent[] = ["mauve", "peach", "teal", "sky", "pink", "green", "yellow", "red", "lavender"];
+const legacyAccents: Record<string, Accent> = {
+  mauve: "violet",
+  peach: "amber",
+  teal: "cyan",
+  sky: "azure",
+  pink: "rose",
+  green: "verdant",
+  yellow: "amber",
+  red: "rose",
+  lavender: "violet",
+};
+
+export function normalizeAccent(value: string): Accent {
+  return accents.includes(value as Accent) ? (value as Accent) : (legacyAccents[value] ?? "cyan");
+}
