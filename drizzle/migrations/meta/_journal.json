@@ -8,6 +8,13 @@
       "when": 1792963657660,
       "tag": "0000_prism_creator_worlds",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794355373684,
+      "tag": "0001_add_atelier_identity_and_pursuit_lifecycle",
+      "breakpoints": true
     }
   ]
 }
