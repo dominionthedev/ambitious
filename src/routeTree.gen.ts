@@ -15,9 +15,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedCollectionRouteImport } from './routes/_authenticated/collection'
-import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
-import { Route as WorldHandleRouteImport } from './routes/world.$handle'
-import { Route as WorldHandleProjectProjectIdRouteImport } from './routes/world.$handle_.project.$projectId'
+import { Route as AtelierHandleRouteImport } from './routes/atelier.$handle'
+import { Route as AtelierHandlePursuitPursuitIdRouteImport } from './routes/atelier.$handle_.pursuit.$pursuitId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -48,20 +47,15 @@ const AuthenticatedCollectionRoute = AuthenticatedCollectionRouteImport.update({
   path: '/collection',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
-  id: '/studio',
-  path: '/studio',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const WorldHandleRoute = WorldHandleRouteImport.update({
-  id: '/world/$handle',
-  path: '/world/$handle',
+const AtelierHandleRoute = AtelierHandleRouteImport.update({
+  id: '/atelier/$handle',
+  path: '/atelier/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WorldHandleProjectProjectIdRoute =
-  WorldHandleProjectProjectIdRouteImport.update({
-    id: '/world/$handle_/project/$projectId',
-    path: '/world/$handle/project/$projectId',
+const AtelierHandlePursuitPursuitIdRoute =
+  AtelierHandlePursuitPursuitIdRouteImport.update({
+    id: '/atelier/$handle_/pursuit/$pursuitId',
+    path: '/atelier/$handle/pursuit/$pursuitId',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -71,9 +65,8 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/reset-password': typeof ResetPasswordRoute
   '/collection': typeof AuthenticatedCollectionRoute
-  '/studio': typeof AuthenticatedStudioRoute
-  '/world/$handle': typeof WorldHandleRoute
-  '/world/$handle/project/$projectId': typeof WorldHandleProjectProjectIdRoute
+  '/atelier/$handle': typeof AtelierHandleRoute
+  '/atelier/$handle/pursuit/$pursuitId': typeof AtelierHandlePursuitPursuitIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -81,9 +74,8 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/reset-password': typeof ResetPasswordRoute
   '/collection': typeof AuthenticatedCollectionRoute
-  '/studio': typeof AuthenticatedStudioRoute
-  '/world/$handle': typeof WorldHandleRoute
-  '/world/$handle/project/$projectId': typeof WorldHandleProjectProjectIdRoute
+  '/atelier/$handle': typeof AtelierHandleRoute
+  '/atelier/$handle/pursuit/$pursuitId': typeof AtelierHandlePursuitPursuitIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -93,9 +85,8 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/collection': typeof AuthenticatedCollectionRoute
-  '/_authenticated/studio': typeof AuthenticatedStudioRoute
-  '/world/$handle': typeof WorldHandleRoute
-  '/world/$handle_/project/$projectId': typeof WorldHandleProjectProjectIdRoute
+  '/atelier/$handle': typeof AtelierHandleRoute
+  '/atelier/$handle_/pursuit/$pursuitId': typeof AtelierHandlePursuitPursuitIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,9 +96,8 @@ export interface FileRouteTypes {
     | '/explore'
     | '/reset-password'
     | '/collection'
-    | '/studio'
-    | '/world/$handle'
-    | '/world/$handle/project/$projectId'
+    | '/atelier/$handle'
+    | '/atelier/$handle/pursuit/$pursuitId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -115,9 +105,8 @@ export interface FileRouteTypes {
     | '/explore'
     | '/reset-password'
     | '/collection'
-    | '/studio'
-    | '/world/$handle'
-    | '/world/$handle/project/$projectId'
+    | '/atelier/$handle'
+    | '/atelier/$handle/pursuit/$pursuitId'
   id:
     | '__root__'
     | '/'
@@ -126,9 +115,8 @@ export interface FileRouteTypes {
     | '/explore'
     | '/reset-password'
     | '/_authenticated/collection'
-    | '/_authenticated/studio'
-    | '/world/$handle'
-    | '/world/$handle_/project/$projectId'
+    | '/atelier/$handle'
+    | '/atelier/$handle_/pursuit/$pursuitId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -137,8 +125,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ExploreRoute: typeof ExploreRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  WorldHandleRoute: typeof WorldHandleRoute
-  WorldHandleProjectProjectIdRoute: typeof WorldHandleProjectProjectIdRoute
+  AtelierHandleRoute: typeof AtelierHandleRoute
+  AtelierHandlePursuitPursuitIdRoute: typeof AtelierHandlePursuitPursuitIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -185,25 +173,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCollectionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/studio': {
-      id: '/_authenticated/studio'
-      path: '/studio'
-      fullPath: '/studio'
-      preLoaderRoute: typeof AuthenticatedStudioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/world/$handle': {
-      id: '/world/$handle'
-      path: '/world/$handle'
-      fullPath: '/world/$handle'
-      preLoaderRoute: typeof WorldHandleRouteImport
+    '/atelier/$handle': {
+      id: '/atelier/$handle'
+      path: '/atelier/$handle'
+      fullPath: '/atelier/$handle'
+      preLoaderRoute: typeof AtelierHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/world/$handle_/project/$projectId': {
-      id: '/world/$handle_/project/$projectId'
-      path: '/world/$handle/project/$projectId'
-      fullPath: '/world/$handle/project/$projectId'
-      preLoaderRoute: typeof WorldHandleProjectProjectIdRouteImport
+    '/atelier/$handle_/pursuit/$pursuitId': {
+      id: '/atelier/$handle_/pursuit/$pursuitId'
+      path: '/atelier/$handle/pursuit/$pursuitId'
+      fullPath: '/atelier/$handle/pursuit/$pursuitId'
+      preLoaderRoute: typeof AtelierHandlePursuitPursuitIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -211,12 +192,10 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedCollectionRoute: typeof AuthenticatedCollectionRoute
-  AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCollectionRoute: AuthenticatedCollectionRoute,
-  AuthenticatedStudioRoute: AuthenticatedStudioRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -228,8 +207,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ExploreRoute: ExploreRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  WorldHandleRoute: WorldHandleRoute,
-  WorldHandleProjectProjectIdRoute: WorldHandleProjectProjectIdRoute,
+  AtelierHandleRoute: AtelierHandleRoute,
+  AtelierHandlePursuitPursuitIdRoute: AtelierHandlePursuitPursuitIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

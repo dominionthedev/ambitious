@@ -13,7 +13,7 @@ import { Shell } from "@/components/platform/Shell";
 import { useAuth } from "@/components/platform/AuthProvider";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/atelier/$handle/pursuit/$pursuitId")({
+export const Route = createFileRoute("/atelier/$handle_/pursuit/$pursuitId")({
   loader: async ({ context, params }) => {
     const data = await context.queryClient.ensureQueryData(catalogQuery);
     const pursuit = data.pursuits.find((item) => item.id === params.pursuitId && item.handle === params.handle);
