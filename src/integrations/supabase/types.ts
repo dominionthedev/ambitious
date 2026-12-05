@@ -33,6 +33,7 @@ export type Database = {
           tagline: string
           world_id: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string
           created_at?: string
@@ -85,6 +86,7 @@ export type Database = {
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -104,6 +106,7 @@ export type Database = {
           project_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           note?: string
@@ -139,6 +142,7 @@ export type Database = {
           owner_id: string
           template: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string
           bio?: string
