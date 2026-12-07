@@ -84,7 +84,7 @@ export function pursuitArtwork(pursuit: ArtInput, variant: ArtVariant = defaultV
 <linearGradient id="ab" x1="0" x2="1"><stop offset="0" stop-color="${primary}"/><stop offset="1" stop-color="${secondary}"/></linearGradient>
 <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="${color.crust}" stop-opacity="0.94"/><stop offset="0.58" stop-color="${color.crust}" stop-opacity="0.38"/><stop offset="1" stop-color="${color.crust}" stop-opacity="0"/></linearGradient>
 <linearGradient id="title" x1="0" x2="1"><stop offset="0" stop-color="${color.text}"/><stop offset="1" stop-color="${primary}"/></linearGradient>
-<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0.025 0"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.025 0"/></filter>
 </defs>
 <rect width="${ART_W}" height="${ART_H}" fill="${color.crust}"/><rect width="${ART_W}" height="${ART_H}" fill="url(#ga)"/><rect width="${ART_W}" height="${ART_H}" fill="url(#gb)"/>
 ${art}<rect width="${ART_W}" height="${ART_H}" fill="url(#shade)"/><rect width="${ART_W}" height="${ART_H}" filter="url(#grain)"/>
